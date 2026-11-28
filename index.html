@@ -361,8 +361,8 @@
                     <!-- Purchase Month & Expiry Date -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y) <span class="text-terracotta-500">*</span></label>
-                            <input id="purchase-date" type="month" required
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y) <span class="text-stone-400 font-normal">(Optional)</span></label>
+                            <input id="purchase-date" type="month"
                                 class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800 focus:outline-none focus:border-sage-500">
                         </div>
                         <div>
@@ -496,11 +496,11 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y)</label>
-                            <input id="edit-date" type="month" required class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800">
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y) <span class="text-stone-400 font-normal">(Optional)</span></label>
+                            <input id="edit-date" type="month" class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Expiry Date</label>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Expiry Date <span class="text-stone-400 font-normal">(Optional)</span></label>
                             <input id="edit-expiry" type="date" class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800">
                         </div>
                     </div>
@@ -599,8 +599,8 @@
                     <!-- Purchase Date & Merchant / Store -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y) <span class="text-terracotta-500">*</span></label>
-                            <input id="pa-date" type="month" required
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Purchase Date (M/Y) <span class="text-stone-400 font-normal">(Optional)</span></label>
+                            <input id="pa-date" type="month"
                                 class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800 focus:outline-none focus:border-sage-500">
                         </div>
                         <div>
@@ -805,7 +805,7 @@
             storageStatusFilter: 'ALL', // 'ALL' | 'USING' | 'IN_STORE' | 'EXPIRING' | 'TRAVEL'
             storageTypeFilter: 'ALL',
             storageSearchQuery: '',
-            storageSortOrder: 'NEWEST', // 'NEWEST' | 'EXPIRY' | 'QUANTITY'
+            storageSortOrder: 'PURCHASE_NEW', // 'PURCHASE_NEW' | 'PURCHASE_OLD' | 'EXPIRY_SOON' | 'EXPIRY_FRESH' | 'QTY_MOST' | 'QTY_FEWEST'
             typeDrawerOpen: false,
             activeDetailProductId: null,
             tempNewPhotoBase64: '',
@@ -816,10 +816,189 @@
             pendingRestockSource: 'STORAGE'
         };
 
-        function generateId() {
-            return 'prd_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+        // =====================================================================
+        // INITIALIZATION & SAMPLE DATA
+        // =====================================================================
+        function getSampleProducts() {
+            const now = Date.now();
+            const fmtDate = (daysFromNow) => {
+                const d = new Date(now + daysFromNow * 86400000);
+                return d.toISOString().split('T')[0];
+            };
+            const fmtMonth = (monthsAgo) => {
+                const d = new Date();
+                d.setMonth(d.getMonth() - monthsAgo);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            };
+
+            return [
+                {
+                    id: 'sample-1',
+                    type: 'Sunscreen',
+                    brand: 'Beauty of Joseon',
+                    name: 'Relief Sun : Rice + Probiotics SPF50+',
+                    volume: '50ml',
+                    merchant: 'Olive Young Global',
+                    purchaseDate: fmtMonth(2),
+                    expiryDate: fmtDate(28),
+                    quantity: 2,
+                    inUseQuantity: 1,
+                    price: 34.00,
+                    isTravelSize: false,
+                    photo: '',
+                    notes: 'Daily staple, lightweight finish',
+                    createdAt: now - 500000,
+                    purchaseRecords: [
+                        { id: 'pr-1a', merchant: 'Olive Young Global', purchaseDate: fmtMonth(4), quantity: 1, price: 16.00, expiryDate: fmtDate(28) },
+                        { id: 'pr-1b', merchant: 'YesStyle', purchaseDate: fmtMonth(2), quantity: 2, price: 34.00, expiryDate: fmtDate(210) }
+                    ]
+                },
+                {
+                    id: 'sample-2',
+                    type: 'Serum',
+                    brand: 'SkinCeuticals',
+                    name: 'C E Ferulic Antioxidant Serum',
+                    volume: '30ml',
+                    merchant: 'Dermstore',
+                    purchaseDate: fmtMonth(1),
+                    expiryDate: fmtDate(195),
+                    quantity: 1,
+                    inUseQuantity: 1,
+                    price: 182.00,
+                    isTravelSize: false,
+                    photo: '',
+                    notes: 'Keep in cool dark cabinet',
+                    createdAt: now - 400000,
+                    purchaseRecords: [
+                        { id: 'pr-2a', merchant: 'Dermstore', purchaseDate: fmtMonth(1), quantity: 2, price: 364.00, expiryDate: fmtDate(195) }
+                    ]
+                },
+                {
+                    id: 'sample-3',
+                    type: 'Paper Mask',
+                    brand: 'Torriden',
+                    name: 'DIVE-IN Low Molecular Hyaluronic Mask',
+                    volume: '',
+                    merchant: 'Stylevana',
+                    purchaseDate: fmtMonth(3),
+                    expiryDate: fmtDate(310),
+                    quantity: 12,
+                    inUseQuantity: 0,
+                    price: 22.50,
+                    isTravelSize: false,
+                    photo: '',
+                    notes: 'Great before flights',
+                    createdAt: now - 300000,
+                    purchaseRecords: [
+                        { id: 'pr-3a', merchant: 'Stylevana', purchaseDate: fmtMonth(3), quantity: 12, price: 22.50, expiryDate: fmtDate(310) }
+                    ]
+                },
+                {
+                    id: 'sample-4',
+                    type: 'Moisturizer',
+                    brand: 'La Roche-Posay',
+                    name: 'Cicaplast Baume B5+',
+                    volume: '40ml',
+                    merchant: 'Watsons',
+                    purchaseDate: fmtMonth(0),
+                    expiryDate: fmtDate(420),
+                    quantity: 2,
+                    inUseQuantity: 1,
+                    price: 24.00,
+                    isTravelSize: true,
+                    photo: '',
+                    notes: 'Travel tube for barrier repair',
+                    createdAt: now - 200000,
+                    purchaseRecords: [
+                        { id: 'pr-4a', merchant: 'Watsons', purchaseDate: fmtMonth(0), quantity: 3, price: 36.00, expiryDate: fmtDate(420) }
+                    ]
+                },
+                {
+                    id: 'sample-5',
+                    type: 'Cleanser',
+                    brand: 'Round Lab',
+                    name: '1025 Dokdo Cleanser',
+                    volume: '150ml',
+                    merchant: 'Olive Young',
+                    purchaseDate: fmtMonth(6),
+                    expiryDate: fmtDate(-5),
+                    quantity: 0,
+                    inUseQuantity: 0,
+                    price: 15.00,
+                    isTravelSize: false,
+                    photo: '',
+                    notes: 'Gentle foam, finished bottle',
+                    createdAt: now - 100000,
+                    purchaseRecords: [
+                        { id: 'pr-5a', merchant: 'Olive Young', purchaseDate: fmtMonth(6), quantity: 1, price: 15.00, expiryDate: fmtDate(-5) }
+                    ]
+                }
+            ];
         }
 
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.products = parsed.map(normalizeProduct);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+            state.products = getSampleProducts();
+            saveState();
+        }
+
+        function normalizeProduct(p) {
+            const quantity = Math.max(0, parseInt(p.quantity, 10) || 0);
+            const inUseQuantity = Math.max(0, parseInt(p.inUseQuantity, 10) || 0);
+            const records = Array.isArray(p.purchaseRecords) && p.purchaseRecords.length > 0
+                ? p.purchaseRecords
+                : [{
+                    id: 'pr-' + (p.id || Date.now()),
+                    merchant: p.merchant || 'Unknown Store',
+                    purchaseDate: p.purchaseDate || '',
+                    quantity: Math.max(1, quantity + inUseQuantity),
+                    price: p.price !== '' && p.price !== null && p.price !== undefined ? Number(p.price) : null,
+                    expiryDate: p.expiryDate || ''
+                }];
+
+            return {
+                id: p.id || ('prod-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                type: p.type || 'Other',
+                brand: (p.brand || '').trim(),
+                name: (p.name || '').trim(),
+                volume: isVolumeIgnoredType(p.type) ? '' : (p.volume || '').trim(),
+                merchant: (p.merchant || records[records.length - 1].merchant || '').trim(),
+                purchaseDate: p.purchaseDate || '',
+                expiryDate: p.expiryDate || '',
+                quantity,
+                inUseQuantity,
+                price: p.price !== '' && p.price !== null && p.price !== undefined ? Number(p.price) : null,
+                isTravelSize: Boolean(p.isTravelSize),
+                photo: p.photo || '',
+                notes: (p.notes || '').trim(),
+                createdAt: p.createdAt || Date.now(),
+                purchaseRecords: records
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.products));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+                showToast('Storage full! Try smaller photos or export backup.', true);
+            }
+        }
+
+        // =====================================================================
+        // HELPERS & FORMATTING
+        // =====================================================================
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
@@ -830,373 +1009,236 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function isMaskType(type) {
-            return type === 'Paper Mask' || type === 'Wash-off Mask';
-        }
-
         function isVolumeIgnoredType(type) {
             return type === 'Paper Mask' || type === 'Acne Patch';
         }
 
-        function normalizeMatchKey(str) {
-            return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        }
-
-        function getEarliestExpiry(dateA, dateB) {
-            if (!dateA) return dateB || '';
-            if (!dateB) return dateA || '';
-            return dateA <= dateB ? dateA : dateB;
-        }
-
         function getProductPurchaseRecords(product) {
-            if (Array.isArray(product.purchaseHistory) && product.purchaseHistory.length > 0) {
-                return product.purchaseHistory;
+            if (Array.isArray(product.purchaseRecords) && product.purchaseRecords.length > 0) {
+                return product.purchaseRecords;
             }
-            const qty = Math.max(1, Number(product.initialQuantity) || Number(product.quantity) || 1);
-            const price = product.price !== null && product.price !== undefined && product.price !== ''
-                ? Number(product.price)
-                : null;
             return [{
-                id: product.id + '_b1',
-                merchant: product.merchant || 'Store',
+                id: 'pr-' + product.id,
+                merchant: product.merchant || 'Unknown Store',
                 purchaseDate: product.purchaseDate || '',
-                quantity: qty,
-                price: price,
+                quantity: Math.max(1, (Number(product.quantity) || 0) + (Number(product.inUseQuantity) || 0)),
+                price: product.price !== null && product.price !== undefined ? Number(product.price) : null,
                 expiryDate: product.expiryDate || ''
             }];
         }
 
-        function getProductMerchantsDisplay(product) {
-            const records = getProductPurchaseRecords(product);
-            const uniqueStores = [];
-            records.forEach(r => {
-                const m = (r.merchant || '').trim();
-                if (m && !uniqueStores.some(s => s.toLowerCase() === m.toLowerCase())) {
-                    uniqueStores.push(m);
-                }
-            });
-            if (uniqueStores.length === 0) return product.merchant || 'Store';
-            if (uniqueStores.length === 1) return uniqueStores[0];
-            return `${uniqueStores[0]} +${uniqueStores.length - 1} more`;
-        }
-
-        function getProductPricingSummary(product) {
-            const records = getProductPurchaseRecords(product);
-            let totalSpent = 0;
-            let pricedUnits = 0;
-            let pricedBatches = 0;
-            records.forEach(r => {
-                if (r.price !== null && r.price !== undefined && !isNaN(Number(r.price))) {
-                    totalSpent += Number(r.price);
-                    pricedUnits += Math.max(1, Number(r.quantity) || 1);
-                    pricedBatches += 1;
-                }
-            });
-            if (pricedBatches === 0) return null;
-            return {
-                totalSpent,
-                avgUnitPrice: totalSpent / pricedUnits,
-                batchCount: records.length
-            };
-        }
-
-        function getTypeMeta(type) {
-            return PRODUCT_TYPE_META[type] || PRODUCT_TYPE_META['Other'];
-        }
-
         function formatMonthYear(ym) {
-            if (!ym) return 'Unknown Date';
-            const [year, month] = ym.split('-');
-            if (!year || !month) return ym;
-            const date = new Date(Number(year), Number(month) - 1, 1);
-            return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+            if (!ym) return '';
+            const parts = ym.split('-');
+            if (parts.length < 2) return ym;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const d = new Date(year, month, 1);
+            if (isNaN(d.getTime())) return ym;
+            return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
         }
 
         function formatFullDate(ymd) {
             if (!ymd) return 'No expiry set';
             const parts = ymd.split('-');
-            if (parts.length !== 3) return ymd;
-            const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            if (parts.length < 3) return ymd;
+            const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            if (isNaN(d.getTime())) return ymd;
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
         }
 
-        function evaluateExpiry(expiryYmd) {
-            if (!expiryYmd) {
-                return { status: 'none', daysLeft: null, label: 'No expiry', badgeClass: 'bg-stone-100 text-stone-500' };
+        function evaluateExpiry(expiryDate) {
+            if (!expiryDate) {
+                return { status: 'none', label: 'No expiry', badgeClass: 'bg-stone-100 text-stone-500 border-stone-200/70', daysLeft: Infinity };
             }
+            const parts = expiryDate.split('-');
+            const exp = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            const [y, m, d] = expiryYmd.split('-').map(Number);
-            const expDate = new Date(y, m - 1, d);
-            const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+            const diffDays = Math.round((exp - today) / 86400000);
 
             if (diffDays < 0) {
                 return {
                     status: 'expired',
-                    daysLeft: diffDays,
                     label: `Expired ${Math.abs(diffDays)}d ago`,
-                    badgeClass: 'bg-red-50 text-red-700 border border-red-200'
+                    badgeClass: 'bg-terracotta-100 text-terracotta-600 border-terracotta-200',
+                    daysLeft: diffDays
                 };
             }
             if (diffDays <= 60) {
                 return {
                     status: 'soon',
-                    daysLeft: diffDays,
                     label: diffDays === 0 ? 'Expires today' : `Exp in ${diffDays}d`,
-                    badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200'
+                    badgeClass: 'bg-amber-100 text-amber-700 border-amber-200',
+                    daysLeft: diffDays
                 };
             }
             return {
                 status: 'fresh',
-                daysLeft: diffDays,
-                label: `Exp ${formatFullDate(expiryYmd)}`,
-                badgeClass: 'bg-sage-50 text-sage-700 border border-sage-200/70'
+                label: `Exp ${formatFullDate(expiryDate)}`,
+                badgeClass: 'bg-sage-50 text-sage-700 border-sage-200/80',
+                daysLeft: diffDays
             };
         }
 
-        function getDefaultSeedData() {
-            const now = new Date();
-            const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const prevDate = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-            const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-
-            const in35Days = new Date(now.getTime() + 35 * 86400000).toISOString().split('T')[0];
-            const in220Days = new Date(now.getTime() + 220 * 86400000).toISOString().split('T')[0];
-            const in410Days = new Date(now.getTime() + 410 * 86400000).toISOString().split('T')[0];
-            const in140Days = new Date(now.getTime() + 140 * 86400000).toISOString().split('T')[0];
-
-            return [
-                {
-                    id: 'seed_1',
-                    type: 'Paper Mask',
-                    brand: 'Torriden',
-                    name: 'DIVE-IN Low Molecular Hyaluronic Mask',
-                    volume: '',
-                    merchant: 'Olive Young Global',
-                    purchaseDate: curYm,
-                    expiryDate: in35Days,
-                    quantity: 3,
-                    inUseQuantity: 1,
-                    initialQuantity: 10,
-                    price: 22.00,
-                    isTravelSize: false,
-                    liked: true,
-                    notes: 'Use before makeup or dry flight days',
-                    photo: '',
-                    createdAt: Date.now() - 400000
-                },
-                {
-                    id: 'seed_2',
-                    type: 'Serum',
-                    brand: 'SkinCeuticals',
-                    name: 'C E Ferulic Antioxidant Serum',
-                    volume: '30ml',
-                    merchant: 'Dermstore',
-                    purchaseDate: prevYm,
-                    expiryDate: in140Days,
-                    quantity: 1,
-                    inUseQuantity: 1,
-                    initialQuantity: 2,
-                    price: 182.00,
-                    liked: true,
-                    notes: 'Morning routine step 2, keep away from sunlight',
-                    photo: '',
-                    createdAt: Date.now() - 300000
-                },
-                {
-                    id: 'seed_3',
-                    type: 'Moisturizer',
-                    brand: 'La Roche-Posay',
-                    name: 'Cicaplast Baume B5+ Repairing Balm',
-                    volume: '100ml',
-                    merchant: 'Watsons',
-                    purchaseDate: curYm,
-                    expiryDate: in410Days,
-                    quantity: 2,
-                    inUseQuantity: 1,
-                    initialQuantity: 3,
-                    price: 24.50,
-                    liked: true,
-                    notes: 'Barrier recovery cream',
-                    photo: '',
-                    createdAt: Date.now() - 200000
-                },
-                {
-                    id: 'seed_4',
-                    type: 'Sunscreen',
-                    brand: 'Beauty of Joseon',
-                    name: 'Relief Sun : Rice + Probiotics SPF50+',
-                    volume: '50ml',
-                    merchant: 'YesStyle',
-                    purchaseDate: prevYm,
-                    expiryDate: in220Days,
-                    quantity: 3,
-                    inUseQuantity: 0,
-                    initialQuantity: 3,
-                    price: 39.00,
-                    liked: false,
-                    notes: 'Bundle pack',
-                    photo: '',
-                    createdAt: Date.now() - 100000
-                },
-                {
-                    id: 'seed_5',
-                    type: 'Cleanser',
-                    brand: 'CeraVe',
-                    name: 'Hydrating Facial Cleanser',
-                    volume: '236ml',
-                    merchant: 'Target',
-                    purchaseDate: prevYm,
-                    expiryDate: '',
-                    quantity: 0,
-                    inUseQuantity: 0,
-                    initialQuantity: 1,
-                    price: 15.99,
-                    liked: true,
-                    notes: 'Gentle morning wash — restock next sale',
-                    photo: '',
-                    createdAt: Date.now() - 500000
-                }
-            ];
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    products: state.products
-                }));
-            } catch (err) {
-                console.error('Failed to save to localStorage:', err);
-                showToast('Storage full — try smaller photos', 'warning');
+        function getProductThumbnailHtml(product, sizeClass = 'w-14 h-14') {
+            const meta = PRODUCT_TYPE_META[product.type] || PRODUCT_TYPE_META['Other'];
+            if (product.photo) {
+                return `
+                    <div class="${sizeClass} rounded-2xl bg-cream-100 border border-cream-200 overflow-hidden shrink-0 relative flex items-center justify-center">
+                        <img src="${escapeHtml(product.photo)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="hidden w-full h-full items-center justify-center ${meta.color}">
+                            <i class="ph-fill ${meta.icon} text-2xl"></i>
+                        </div>
+                    </div>
+                `;
             }
+            return `
+                <div class="${sizeClass} rounded-2xl border ${meta.color} flex items-center justify-center shrink-0">
+                    <i class="ph-fill ${meta.icon} text-2xl"></i>
+                </div>
+            `;
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) {
-                    state.products = getDefaultSeedData();
-                    saveState();
-                    return;
-                }
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed.products)) {
-                    state.products = parsed.products.map(p => ({
-                        ...p,
-                        inUseQuantity: Number(p.inUseQuantity || 0),
-                        isTravelSize: Boolean(p.isTravelSize)
-                    }));
-                } else {
-                    state.products = getDefaultSeedData();
-                }
-            } catch (err) {
-                console.error('Error loading state:', err);
-                state.products = getDefaultSeedData();
-            }
+        function showToast(message, isError = false) {
+            const banner = document.getElementById('toast-banner');
+            const text = document.getElementById('toast-text');
+            const icon = document.getElementById('toast-icon');
+            if (!banner || !text) return;
+
+            text.textContent = message;
+            icon.className = isError
+                ? 'ph-fill ph-warning-circle text-terracotta-500 text-base'
+                : 'ph-fill ph-check-circle text-sage-200 text-base';
+
+            banner.classList.remove('opacity-0', 'translate-y-3');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                banner.classList.add('opacity-0', 'translate-y-3');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
         }
 
+        // =====================================================================
+        // METRICS, FILTERING & RENDERING
+        // =====================================================================
         function updateOverviewMetrics() {
-            const usingCount = state.products.filter(p => Number(p.inUseQuantity || 0) > 0).length;
-            const inStoreCount = state.products.filter(p => Number(p.quantity) > 0).length;
-            const expiringCount = state.products.filter(p => {
-                const hasStock = (Number(p.quantity) || 0) > 0 || (Number(p.inUseQuantity) || 0) > 0;
-                if (!hasStock) return false;
-                const exp = evaluateExpiry(p.expiryDate);
-                return exp.status === 'expired' || exp.status === 'soon';
-            }).length;
-            const travelCount = state.products.filter(p => {
-                const hasStock = (Number(p.quantity) || 0) > 0 || (Number(p.inUseQuantity) || 0) > 0;
-                return hasStock && Boolean(p.isTravelSize);
-            }).length;
+            let usingCount = 0;
+            let storedCount = 0;
+            let expiringCount = 0;
+            let travelCount = 0;
+
+            state.products.forEach(p => {
+                const q = Number(p.quantity) || 0;
+                const u = Number(p.inUseQuantity) || 0;
+                if (u > 0) usingCount += 1;
+                if (q > 0) storedCount += 1;
+
+                const hasStock = q > 0 || u > 0;
+                if (hasStock) {
+                    const exp = evaluateExpiry(p.expiryDate);
+                    if (exp.status === 'expired' || exp.status === 'soon') {
+                        expiringCount += 1;
+                    }
+                    if (p.isTravelSize) {
+                        travelCount += 1;
+                    }
+                }
+            });
 
             const usingEl = document.getElementById('metric-using-entries');
-            const totalEl = document.getElementById('metric-total-entries');
+            const storedEl = document.getElementById('metric-total-entries');
             const expiringEl = document.getElementById('metric-expiring-entries');
             const travelEl = document.getElementById('metric-travel-entries');
+
             if (usingEl) usingEl.textContent = usingCount;
-            if (totalEl) totalEl.textContent = inStoreCount;
+            if (storedEl) storedEl.textContent = storedCount;
             if (expiringEl) expiringEl.textContent = expiringCount;
             if (travelEl) travelEl.textContent = travelCount;
+
+            updateTopNavHighlights();
+        }
+
+        function updateTopNavHighlights() {
+            const configs = [
+                { id: 'top-nav-using', filter: 'USING', activeClass: 'border-2 border-terracotta-500 bg-terracotta-50/30', inactiveClass: 'border border-cream-200 bg-white' },
+                { id: 'top-nav-storage', filter: 'IN_STORE', activeClass: 'border-2 border-sage-600 bg-sage-50/40', inactiveClass: 'border border-cream-200 bg-white' },
+                { id: 'top-nav-expiring', filter: 'EXPIRING', activeClass: 'border-2 border-amber-500 bg-amber-50/40', inactiveClass: 'border border-cream-200 bg-white' },
+                { id: 'top-nav-travel', filter: 'TRAVEL', activeClass: 'border-2 border-sky-500 bg-sky-50/40', inactiveClass: 'border border-cream-200 bg-white' }
+            ];
+
+            configs.forEach(cfg => {
+                const el = document.getElementById(cfg.id);
+                if (!el) return;
+                const isActive = state.storageStatusFilter === cfg.filter;
+                el.className = `p-3.5 rounded-2xl shadow-card flex items-center justify-between text-left active:scale-[0.99] transition-all ${isActive ? cfg.activeClass : cfg.inactiveClass}`;
+            });
+        }
+
+        function applyQuickFilter(filterKey) {
+            if (state.storageStatusFilter === filterKey) {
+                state.storageStatusFilter = 'ALL';
+            } else {
+                state.storageStatusFilter = filterKey;
+            }
+            updateTopNavHighlights();
+            renderStorageView();
+        }
+
+        function toggleTypeFilterDrawer() {
+            state.typeDrawerOpen = !state.typeDrawerOpen;
+            const drawer = document.getElementById('type-filter-drawer');
+            const chevron = document.getElementById('type-filter-chevron');
+            if (drawer) {
+                drawer.classList.toggle('hidden', !state.typeDrawerOpen);
+            }
+            if (chevron) {
+                chevron.style.transform = state.typeDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+            if (state.typeDrawerOpen) {
+                renderTypeFilterPills();
+            }
         }
 
         function renderTypeFilterPills() {
             const container = document.getElementById('type-filter-pills');
-            const btnLabel = document.getElementById('type-filter-btn-label');
             const resetBtn = document.getElementById('clear-type-filter-btn');
+            const toggleLabel = document.getElementById('type-filter-btn-label');
             const toggleBtn = document.getElementById('type-filter-toggle-btn');
+            if (!container) return;
 
-            const countsByType = {};
-            state.products.forEach(p => {
-                const t = p.type || 'Other';
-                countsByType[t] = (countsByType[t] || 0) + 1;
-            });
-
-            const availableTypes = Object.keys(PRODUCT_TYPE_META).filter(t => countsByType[t] > 0);
-            const pills = [{ key: 'ALL', label: `All (${state.products.length})` }]
-                .concat(availableTypes.map(t => ({ key: t, label: `${t} (${countsByType[t]})` })));
-
-            if (container) {
-                container.innerHTML = pills.map(pill => {
-                    const active = state.storageTypeFilter === pill.key;
-                    return `<button type="button" onclick="setStorageTypeFilter('${escapeHtml(pill.key)}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
+            const types = ['ALL', ...Object.keys(PRODUCT_TYPE_META)];
+            container.innerHTML = types.map(t => {
+                const active = state.storageTypeFilter === t;
+                const label = t === 'ALL' ? 'All Types' : t;
+                return `
+                    <button type="button" onclick="setStorageTypeFilter('${escapeHtml(t)}')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                             active
                                 ? 'bg-sage-600 text-white shadow-2xs'
                                 : 'bg-cream-100 text-stone-600 hover:bg-cream-200'
-                        }">${escapeHtml(pill.label)}</button>`;
-                }).join('');
+                        }">
+                        ${escapeHtml(label)}
+                    </button>
+                `;
+            }).join('');
+
+            if (resetBtn) {
+                resetBtn.classList.toggle('hidden', state.storageTypeFilter === 'ALL');
             }
-
-            if (state.storageTypeFilter !== 'ALL') {
-                if (btnLabel) btnLabel.textContent = state.storageTypeFilter;
-                if (resetBtn) resetBtn.classList.remove('hidden');
-                if (toggleBtn) toggleBtn.classList.add('border-sage-400', 'bg-sage-50/70');
-            } else {
-                if (btnLabel) btnLabel.textContent = 'Filter';
-                if (resetBtn) resetBtn.classList.add('hidden');
-                if (toggleBtn) toggleBtn.classList.remove('border-sage-400', 'bg-sage-50/70');
+            if (toggleLabel) {
+                toggleLabel.textContent = state.storageTypeFilter === 'ALL' ? 'Filter' : state.storageTypeFilter;
             }
-        }
-
-        function syncStorageViewToggleButton() {
-            const usingBtn = document.getElementById('top-nav-using');
-            const storageBtn = document.getElementById('top-nav-storage');
-            const expiringBtn = document.getElementById('top-nav-expiring');
-            const travelBtn = document.getElementById('top-nav-travel');
-
-            if (usingBtn) {
-                usingBtn.className = state.storageStatusFilter === 'USING'
-                    ? 'bg-terracotta-50/50 p-3.5 rounded-2xl border-2 border-terracotta-500 shadow-card flex items-center justify-between text-left active:scale-[0.99] transition-all'
-                    : 'bg-white p-3.5 rounded-2xl border border-cream-200 shadow-card flex items-center justify-between text-left hover:border-terracotta-300 active:scale-[0.99] transition-all';
+            if (toggleBtn) {
+                if (state.storageTypeFilter !== 'ALL') {
+                    toggleBtn.classList.add('border-sage-500', 'bg-sage-50/50', 'text-sage-700');
+                } else {
+                    toggleBtn.classList.remove('border-sage-500', 'bg-sage-50/50', 'text-sage-700');
+                }
             }
-
-            if (storageBtn) {
-                storageBtn.className = state.storageStatusFilter === 'IN_STORE'
-                    ? 'bg-sage-50/60 p-3.5 rounded-2xl border-2 border-sage-600 shadow-card flex items-center justify-between text-left active:scale-[0.99] transition-all'
-                    : 'bg-white p-3.5 rounded-2xl border border-cream-200 shadow-card flex items-center justify-between text-left hover:border-sage-300 active:scale-[0.99] transition-all';
-            }
-
-            if (expiringBtn) {
-                expiringBtn.className = state.storageStatusFilter === 'EXPIRING'
-                    ? 'bg-amber-50/60 p-3.5 rounded-2xl border-2 border-amber-500 shadow-card flex items-center justify-between text-left active:scale-[0.99] transition-all'
-                    : 'bg-white p-3.5 rounded-2xl border border-cream-200 shadow-card flex items-center justify-between text-left hover:border-amber-300 active:scale-[0.99] transition-all';
-            }
-
-            if (travelBtn) {
-                travelBtn.className = state.storageStatusFilter === 'TRAVEL'
-                    ? 'bg-sky-50/60 p-3.5 rounded-2xl border-2 border-sky-500 shadow-card flex items-center justify-between text-left active:scale-[0.99] transition-all'
-                    : 'bg-white p-3.5 rounded-2xl border border-cream-200 shadow-card flex items-center justify-between text-left hover:border-sky-300 active:scale-[0.99] transition-all';
-            }
-        }
-
-        function setStorageStatusFilter(status) {
-            state.storageStatusFilter = state.storageStatusFilter === status ? 'ALL' : status;
-            syncStorageViewToggleButton();
-            renderStorageView();
-        }
-
-        function applyQuickFilter(status) {
-            setStorageStatusFilter(status);
         }
 
         function setStorageTypeFilter(type) {
@@ -1205,41 +1247,53 @@
             renderStorageView();
         }
 
-        function toggleTypeFilterDrawer() {
-            state.typeDrawerOpen = !state.typeDrawerOpen;
-            const drawer = document.getElementById('type-filter-drawer');
-            const chevron = document.getElementById('type-filter-chevron');
-            if (drawer) drawer.classList.toggle('hidden', !state.typeDrawerOpen);
-            if (chevron) chevron.style.transform = state.typeDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
-
         function handleStorageSearch(val) {
             state.storageSearchQuery = val || '';
             const clearBtn = document.getElementById('storage-search-clear');
-            if (clearBtn) clearBtn.classList.toggle('hidden', !state.storageSearchQuery.trim());
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !state.storageSearchQuery);
+            }
             renderStorageView();
         }
 
         function clearStorageSearch() {
-            state.storageSearchQuery = '';
             const input = document.getElementById('storage-search');
-            const clearBtn = document.getElementById('storage-search-clear');
             if (input) input.value = '';
-            if (clearBtn) clearBtn.classList.add('hidden');
-            renderStorageView();
+            handleStorageSearch('');
         }
 
         function toggleStorageSort() {
-            const orderCycle = ['NEWEST', 'EXPIRY', 'QUANTITY'];
+            const orderCycle = ['PURCHASE_NEW', 'PURCHASE_OLD', 'EXPIRY_SOON', 'EXPIRY_FRESH', 'QTY_MOST', 'QTY_FEWEST'];
             const nextIdx = (orderCycle.indexOf(state.storageSortOrder) + 1) % orderCycle.length;
             state.storageSortOrder = orderCycle[nextIdx];
             renderStorageView();
         }
 
-        function getSortButtonLabel() {
-            if (state.storageSortOrder === 'EXPIRY') return 'Expiry Soonest';
-            if (state.storageSortOrder === 'QUANTITY') return 'Most Quantity';
-            return 'Newest';
+        function setStorageSortOrder(order) {
+            state.storageSortOrder = order || 'PURCHASE_NEW';
+            renderStorageView();
+        }
+
+        function getLatestPurchaseDateKey(product) {
+            const records = getProductPurchaseRecords(product);
+            let latest = product.purchaseDate || '';
+            records.forEach(r => {
+                if (r.purchaseDate && r.purchaseDate > latest) {
+                    latest = r.purchaseDate;
+                }
+            });
+            return latest;
+        }
+
+        function getEarliestPurchaseDateKey(product) {
+            const records = getProductPurchaseRecords(product);
+            let earliest = product.purchaseDate || '';
+            records.forEach(r => {
+                if (r.purchaseDate && (!earliest || r.purchaseDate < earliest)) {
+                    earliest = r.purchaseDate;
+                }
+            });
+            return earliest;
         }
 
         function getFilteredAndSortedProducts() {
@@ -1259,7 +1313,6 @@
                     const hasStock = storedQty > 0 || usingQty > 0;
                     if (!hasStock || !p.isTravelSize) return false;
                 } else if (state.storageStatusFilter === 'IN_STORE') {
-                    // IN_STORE view: show stored items and 0-stock items kept for restock
                     if (storedQty <= 0 && usingQty > 0) return false;
                 }
 
@@ -1277,23 +1330,48 @@
                 return true;
             });
 
-            const effectiveSort = state.storageStatusFilter === 'EXPIRING' && state.storageSortOrder === 'NEWEST'
-                ? 'EXPIRY'
+            const effectiveSort = state.storageStatusFilter === 'EXPIRING' && state.storageSortOrder === 'PURCHASE_NEW'
+                ? 'EXPIRY_SOON'
                 : state.storageSortOrder;
 
             list.sort((a, b) => {
-                if (effectiveSort === 'EXPIRY') {
+                if (effectiveSort === 'EXPIRY_SOON') {
                     if (!a.expiryDate && !b.expiryDate) return (b.createdAt || 0) - (a.createdAt || 0);
                     if (!a.expiryDate) return 1;
                     if (!b.expiryDate) return -1;
                     return a.expiryDate.localeCompare(b.expiryDate);
                 }
-                if (effectiveSort === 'QUANTITY') {
+                if (effectiveSort === 'EXPIRY_FRESH') {
+                    if (!a.expiryDate && !b.expiryDate) return (b.createdAt || 0) - (a.createdAt || 0);
+                    if (!a.expiryDate) return 1;
+                    if (!b.expiryDate) return -1;
+                    return b.expiryDate.localeCompare(a.expiryDate);
+                }
+                if (effectiveSort === 'QTY_MOST') {
                     const qA = state.storageStatusFilter === 'USING' ? (Number(a.inUseQuantity) || 0) : (Number(a.quantity) || 0);
                     const qB = state.storageStatusFilter === 'USING' ? (Number(b.inUseQuantity) || 0) : (Number(b.quantity) || 0);
                     if (qB !== qA) return qB - qA;
                     return (b.createdAt || 0) - (a.createdAt || 0);
                 }
+                if (effectiveSort === 'QTY_FEWEST') {
+                    const qA = state.storageStatusFilter === 'USING' ? (Number(a.inUseQuantity) || 0) : (Number(a.quantity) || 0);
+                    const qB = state.storageStatusFilter === 'USING' ? (Number(b.inUseQuantity) || 0) : (Number(b.quantity) || 0);
+                    if (qA !== qB) return qA - qB;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                }
+                if (effectiveSort === 'PURCHASE_OLD') {
+                    const dA = getEarliestPurchaseDateKey(a);
+                    const dB = getEarliestPurchaseDateKey(b);
+                    if (dA && dB && dA !== dB) return dA.localeCompare(dB);
+                    if (dA && !dB) return -1;
+                    if (!dA && dB) return 1;
+                    return (a.createdAt || 0) - (b.createdAt || 0);
+                }
+                const dA = getLatestPurchaseDateKey(a);
+                const dB = getLatestPurchaseDateKey(b);
+                if (dA && dB && dA !== dB) return dB.localeCompare(dA);
+                if (dA && !dB) return -1;
+                if (!dA && dB) return 1;
                 return (b.createdAt || 0) - (a.createdAt || 0);
             });
 
@@ -1317,250 +1395,222 @@
             const headerHtml = `
                 <div class="flex items-center justify-between pt-1">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-stone-400">${sectionTitle}</h2>
-                    <button type="button" onclick="toggleStorageSort()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-cream-200 text-xs font-semibold text-stone-600 hover:border-sage-300 hover:text-sage-700 active:scale-95 transition-all shadow-2xs">
-                        <i class="ph-bold ph-arrows-down-up text-sage-600 text-xs"></i>
-                        <span>${getSortButtonLabel()}</span>
-                    </button>
+                    <div class="relative inline-flex items-center">
+                        <i class="ph-bold ph-arrows-down-up text-sage-600 text-xs absolute left-2.5 pointer-events-none"></i>
+                        <select aria-label="Sort products" onchange="setStorageSortOrder(this.value)" class="appearance-none pl-7 pr-7 py-1.5 rounded-xl bg-white border border-cream-200 text-xs font-semibold text-stone-600 hover:border-sage-300 focus:outline-none focus:border-sage-500 transition-all shadow-2xs cursor-pointer">
+                            <option value="PURCHASE_NEW" ${state.storageSortOrder === 'PURCHASE_NEW' ? 'selected' : ''}>Purchase Date: New to Old</option>
+                            <option value="PURCHASE_OLD" ${state.storageSortOrder === 'PURCHASE_OLD' ? 'selected' : ''}>Purchase Date: Old to New</option>
+                            <option value="EXPIRY_SOON" ${state.storageSortOrder === 'EXPIRY_SOON' ? 'selected' : ''}>Expired Soonest</option>
+                            <option value="EXPIRY_FRESH" ${state.storageSortOrder === 'EXPIRY_FRESH' ? 'selected' : ''}>Freshest Expiry Date</option>
+                            <option value="QTY_MOST" ${state.storageSortOrder === 'QTY_MOST' ? 'selected' : ''}>Quantity: Most</option>
+                            <option value="QTY_FEWEST" ${state.storageSortOrder === 'QTY_FEWEST' ? 'selected' : ''}>Quantity: Fewest</option>
+                        </select>
+                        <i class="ph-bold ph-caret-down text-[10px] text-stone-400 absolute right-2.5 pointer-events-none"></i>
+                    </div>
                 </div>
             `;
 
             if (items.length === 0) {
-                const emptyTitle = isUsingView
-                    ? 'No products currently in use'
-                    : (state.storageStatusFilter === 'EXPIRING'
-                        ? 'No expiring items soon'
-                        : (state.storageStatusFilter === 'TRAVEL' ? 'No travel-size products' : 'No products in storage'));
-                const emptySub = isUsingView
-                    ? 'Switch to Storage and tap "Open" on any item to move it into use.'
-                    : (state.storageStatusFilter === 'TRAVEL'
-                        ? 'Tick "Travel Size" when adding or editing a product to see it here.'
-                        : 'Tap "Add New Purchase" above or clear your filters.');
-
                 container.innerHTML = headerHtml + `
                     <div class="bg-white rounded-3xl border border-cream-200 p-8 text-center shadow-card space-y-2">
                         <div class="w-12 h-12 rounded-2xl bg-cream-100 text-stone-400 flex items-center justify-center mx-auto">
-                            <i class="ph ph-package text-2xl"></i>
+                            <i class="ph ph-sparkle text-2xl"></i>
                         </div>
-                        <p class="font-display font-bold text-sm text-stone-700">${emptyTitle}</p>
-                        <p class="text-xs text-stone-400 max-w-xs mx-auto">${emptySub}</p>
+                        <p class="font-display font-bold text-sm text-stone-700">No skincare items here</p>
+                        <p class="text-xs text-stone-400 max-w-xs mx-auto">Try clearing your search/filters or record a new purchase to populate your shelf.</p>
                     </div>
                 `;
                 return;
             }
 
             const cardsHtml = items.map(p => {
-                const meta = getTypeMeta(p.type);
-                const exp = evaluateExpiry(p.expiryDate);
                 const storedQty = Number(p.quantity) || 0;
                 const usingQty = Number(p.inUseQuantity) || 0;
-                const activeQty = isUsingView ? usingQty : storedQty;
-                const isDimmed = !isUsingView && storedQty <= 0 && usingQty <= 0;
-                const merchantLabel = getProductMerchantsDisplay(p);
+                const isFinished = storedQty === 0 && usingQty === 0;
+                const exp = evaluateExpiry(p.expiryDate);
                 const records = getProductPurchaseRecords(p);
+                const uniqueMerchants = [...new Set(records.map(r => r.merchant).filter(Boolean))];
+                const merchantDisplay = uniqueMerchants.length > 1
+                    ? `${uniqueMerchants[0]} +${uniqueMerchants.length - 1}`
+                    : (uniqueMerchants[0] || p.merchant || '');
 
-                const thumbHtml = p.photo
-                    ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center ${meta.color}\\'><i class=\\'ph-fill ${meta.icon} text-2xl\\'></i></div>';" class="w-full h-full object-cover ${isDimmed ? 'grayscale' : ''}">`
-                    : `<div class="w-full h-full flex items-center justify-center ${meta.color} ${isDimmed ? 'grayscale' : ''}"><i class="ph-fill ${meta.icon} text-2xl"></i></div>`;
+                const travelBadge = p.isTravelSize
+                    ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-sky-50 border border-sky-200/80 text-sky-600 text-[10px] font-semibold" title="Travel Size"><i class="ph-fill ph-airplane-tilt text-[11px]"></i></span>`
+                    : '';
 
-                let actionBtnHtml = '';
+                const volumeTag = (!isVolumeIgnoredType(p.type) && p.volume)
+                    ? `<span class="text-[11px] font-medium text-stone-400">· ${escapeHtml(p.volume)}</span>`
+                    : '';
+
+                let actionArea = '';
                 if (isUsingView) {
-                    actionBtnHtml = `
-                        <button type="button" onclick="event.stopPropagation(); finishUsingUnit('${p.id}')" class="px-3 py-1.5 rounded-xl bg-terracotta-50 border border-terracotta-200/80 text-terracotta-700 text-xs font-semibold hover:bg-terracotta-100 active:scale-95 transition-all">
-                            Done (-1)
-                        </button>
+                    actionArea = `
+                        <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <span class="px-2.5 py-1 rounded-xl bg-terracotta-50 border border-terracotta-200/80 text-terracotta-600 text-xs font-extrabold">
+                                ${usingQty} in use
+                            </span>
+                            <button type="button" onclick="finishInUseUnit('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-sage-600 text-white text-[11px] font-semibold hover:bg-sage-700 active:scale-95 transition-all shadow-2xs">
+                                Done (-1)
+                            </button>
+                        </div>
                     `;
-                } else if (storedQty > 0) {
-                    actionBtnHtml = `
-                        <button type="button" onclick="event.stopPropagation(); startUsingUnit('${p.id}')" class="px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200 text-sage-700 text-xs font-semibold hover:bg-sage-100 active:scale-95 transition-all">
-                            Open (-1)
-                        </button>
+                } else if (isFinished) {
+                    actionArea = `
+                        <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <span class="px-2.5 py-1 rounded-xl bg-stone-100 border border-stone-200 text-stone-500 text-xs font-bold">
+                                0 left
+                            </span>
+                            <button type="button" onclick="quickRestockUnit('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-sage-600 text-white text-[11px] font-semibold hover:bg-sage-700 active:scale-95 transition-all shadow-2xs">
+                                +1 Restock
+                            </button>
+                        </div>
                     `;
                 } else {
-                    actionBtnHtml = `
-                        <button type="button" onclick="event.stopPropagation(); restockOneUnit('${p.id}')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700 active:scale-95 transition-all shadow-2xs">
-                            +1 Restock
-                        </button>
+                    actionArea = `
+                        <div class="flex flex-col items-end gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <div class="flex items-center gap-1">
+                                ${usingQty > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-terracotta-50 border border-terracotta-200/80 text-terracotta-600 text-[11px] font-bold">${usingQty} using</span>` : ''}
+                                <span class="px-2.5 py-1 rounded-xl bg-sage-50 border border-sage-200/80 text-sage-700 text-xs font-extrabold">
+                                    ${storedQty} stored
+                                </span>
+                            </div>
+                            ${storedQty > 0 ? `
+                                <button type="button" onclick="openProductUnit('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-cream-100 border border-cream-300 text-stone-700 text-[11px] font-semibold hover:bg-sage-50 hover:border-sage-300 hover:text-sage-700 active:scale-95 transition-all">
+                                    Open (-1)
+                                </button>
+                            ` : `
+                                <button type="button" onclick="finishInUseUnit('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-sage-600 text-white text-[11px] font-semibold hover:bg-sage-700 active:scale-95 transition-all">
+                                    Done (-1)
+                                </button>
+                            `}
+                        </div>
                     `;
                 }
 
                 return `
-                    <div onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl border border-cream-200 p-3.5 shadow-card hover:border-sage-300 active:scale-[0.995] transition-all cursor-pointer flex items-center gap-3.5 ${isDimmed ? 'opacity-65' : ''}">
-                        <div class="w-14 h-14 rounded-2xl overflow-hidden border border-cream-200 shrink-0">
-                            ${thumbHtml}
+                    <article onclick="openDetailModal('${p.id}')"
+                        class="bg-white rounded-2xl border border-cream-200 p-3.5 shadow-card hover:border-sage-300 active:scale-[0.995] transition-all cursor-pointer flex items-center gap-3 ${isFinished ? 'opacity-65' : ''}">
+                        <div class="${isFinished ? 'grayscale-[35%]' : ''}">
+                            ${getProductThumbnailHtml(p, 'w-14 h-14')}
                         </div>
-
                         <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-sage-600 truncate">${escapeHtml(p.brand)}</span>
-                                ${p.isTravelSize ? `<span title="Travel Size" class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-600 border border-sky-200/70 shrink-0"><i class="ph-fill ph-airplane-tilt text-[11px]"></i></span>` : ''}
-                                ${p.volume && !isVolumeIgnoredType(p.type) ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-cream-100 text-stone-500 shrink-0">${escapeHtml(p.volume)}</span>` : ''}
-                                ${records.length > 1 ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sage-50 text-sage-700 shrink-0">${records.length} batches</span>` : ''}
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-bold uppercase tracking-wide text-sage-600 truncate max-w-[150px]">${escapeHtml(p.brand)}</span>
+                                ${travelBadge}
+                                ${volumeTag}
                             </div>
                             <h3 class="font-display font-bold text-sm text-stone-800 leading-snug line-clamp-1">${escapeHtml(p.name)}</h3>
-                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg ${exp.badgeClass}">${escapeHtml(exp.label)}</span>
-                                <span class="text-[11px] text-stone-400 truncate max-w-[130px]"><i class="ph ph-storefront mr-0.5"></i>${escapeHtml(merchantLabel)}</span>
+                            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-cream-100 text-stone-600 text-[11px] font-medium">${escapeHtml(p.type)}</span>
+                                <span class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold ${exp.badgeClass}">${escapeHtml(exp.label)}</span>
+                                ${merchantDisplay ? `<span class="text-[11px] text-stone-400 truncate max-w-[110px]">· ${escapeHtml(merchantDisplay)}</span>` : ''}
                             </div>
                         </div>
-
-                        <div class="flex flex-col items-end justify-between gap-2 shrink-0">
-                            <div class="text-right">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
-                                    isUsingView
-                                        ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200/70'
-                                        : (storedQty > 0 ? 'bg-sage-50 text-sage-700 border border-sage-200/70' : 'bg-stone-100 text-stone-500')
-                                }">
-                                    ${isUsingView ? `${usingQty} using` : `${storedQty} left`}
-                                </span>
-                                ${!isUsingView && usingQty > 0 ? `<div class="text-[10px] font-medium text-terracotta-600 mt-0.5">${usingQty} in use</div>` : ''}
-                            </div>
-                            ${actionBtnHtml}
-                        </div>
-                    </div>
+                        ${actionArea}
+                    </article>
                 `;
             }).join('');
 
             container.innerHTML = headerHtml + cardsHtml;
         }
 
-        function startUsingUnit(id) {
+        // =====================================================================
+        // QUICK INVENTORY ACTIONS (OPEN, DONE, RESTOCK)
+        // =====================================================================
+        function openProductUnit(id) {
             const p = state.products.find(item => item.id === id);
-            if (!p || Number(p.quantity) <= 0) return;
-            p.quantity = Number(p.quantity) - 1;
+            if (!p || (Number(p.quantity) || 0) <= 0) return;
+
+            p.quantity = Math.max(0, (Number(p.quantity) || 0) - 1);
             p.inUseQuantity = (Number(p.inUseQuantity) || 0) + 1;
             saveState();
-            renderAll();
-            showToast(`Opened 1 ${p.name}`);
+            updateOverviewMetrics();
+            renderStorageView();
             if (state.activeDetailProductId === id) {
-                openDetailModal(id);
+                renderDetailModalBody(p);
             }
+            showToast(`Moved 1 "${p.name}" to Using`);
         }
 
-        function finishUsingUnit(id) {
+        function finishInUseUnit(id) {
             const p = state.products.find(item => item.id === id);
-            if (!p || Number(p.inUseQuantity || 0) <= 0) return;
+            if (!p) return;
 
             const prevQty = Number(p.quantity) || 0;
-            const prevInUse = Number(p.inUseQuantity) || 0;
-            p.inUseQuantity = Math.max(0, prevInUse - 1);
+            const prevInUseQty = Number(p.inUseQuantity) || 0;
 
-            if (Number(p.quantity) <= 0 && Number(p.inUseQuantity) <= 0) {
-                openRestockPrompt(id, prevQty, prevInUse, 'USING');
+            if (prevInUseQty > 0) {
+                p.inUseQuantity = prevInUseQty - 1;
+            } else if (prevQty > 0) {
+                p.quantity = prevQty - 1;
             } else {
-                saveState();
-                renderAll();
-                showToast(`Finished 1 ${p.name}`);
-                if (state.activeDetailProductId === id) {
-                    openDetailModal(id);
-                }
+                return;
+            }
+
+            saveState();
+            updateOverviewMetrics();
+            renderStorageView();
+            if (state.activeDetailProductId === id) {
+                renderDetailModalBody(p);
+            }
+
+            if ((Number(p.quantity) || 0) === 0 && (Number(p.inUseQuantity) || 0) === 0) {
+                promptRestockOrDelete(p, prevQty, prevInUseQty, 'USING');
+            } else {
+                showToast(`Finished 1 "${p.name}"`);
             }
         }
 
-        function restockOneUnit(id) {
+        function quickRestockUnit(id) {
             const p = state.products.find(item => item.id === id);
             if (!p) return;
             p.quantity = (Number(p.quantity) || 0) + 1;
             saveState();
-            renderAll();
-            showToast(`Restocked +1 ${p.name}`);
+            updateOverviewMetrics();
+            renderStorageView();
             if (state.activeDetailProductId === id) {
-                openDetailModal(id);
+                renderDetailModalBody(p);
             }
+            showToast(`Restocked +1 "${p.name}"`);
         }
 
-        function openRestockPrompt(id, prevQty, prevInUse, source) {
-            const p = state.products.find(item => item.id === id);
-            if (!p) return;
-            state.pendingRestockProductId = id;
+        function promptRestockOrDelete(product, prevQty, prevInUseQty, source) {
+            state.pendingRestockProductId = product.id;
             state.pendingRestockPreviousQty = prevQty;
-            state.pendingRestockPreviousInUseQty = prevInUse;
+            state.pendingRestockPreviousInUseQty = prevInUseQty;
             state.pendingRestockSource = source;
 
-            const msgEl = document.getElementById('restock-prompt-message');
-            if (msgEl) {
-                msgEl.textContent = `You've finished "${p.brand} ${p.name}". Do you need to restock it?`;
+            const msg = document.getElementById('restock-prompt-message');
+            if (msg) {
+                msg.textContent = `You finished "${product.brand} ${product.name}". Keep this card at 0 stock to restock later, or delete it?`;
             }
-            const modal = document.getElementById('restock-prompt-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('restock-prompt-modal').classList.remove('hidden');
         }
 
-        function confirmRestockChoice(keepInList) {
+        function confirmRestockChoice(keepCard) {
             const id = state.pendingRestockProductId;
-            const modal = document.getElementById('restock-prompt-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('restock-prompt-modal').classList.add('hidden');
 
             if (!id) return;
-            const idx = state.products.findIndex(item => item.id === id);
-            if (idx === -1) return;
-
-            const prodName = state.products[idx].name;
-            if (keepInList) {
-                state.products[idx].quantity = 0;
-                state.products[idx].inUseQuantity = 0;
+            if (!keepCard) {
+                state.products = state.products.filter(p => p.id !== id);
                 saveState();
-                renderAll();
-                showToast(`Kept ${prodName} (0 left) for restock`);
-                if (state.activeDetailProductId === id) {
-                    openDetailModal(id);
-                }
-            } else {
-                state.products.splice(idx, 1);
-                saveState();
+                updateOverviewMetrics();
+                renderStorageView();
                 if (state.activeDetailProductId === id) {
                     closeDetailModal();
                 }
-                renderAll();
-                showToast(`Removed ${prodName}`);
+                showToast('Finished product removed');
+            } else {
+                showToast('Kept at 0 stock for restock');
             }
-
             state.pendingRestockProductId = null;
         }
 
-        function openPurchaseModal() {
-            const form = document.getElementById('new-purchase-form');
-            if (form) form.reset();
-            state.tempNewPhotoBase64 = '';
-
-            const now = new Date();
-            const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const dateInput = document.getElementById('purchase-date');
-            if (dateInput) dateInput.value = curYm;
-
-            const previewBox = document.getElementById('photo-preview-box');
-            if (previewBox) {
-                previewBox.innerHTML = '<i class="ph ph-camera-plus text-2xl"></i>';
-            }
-            const urlInput = document.getElementById('purchase-photo-url');
-            if (urlInput) urlInput.value = '';
-            const clearBtn = document.getElementById('new-photo-clear-btn');
-            if (clearBtn) clearBtn.classList.add('hidden');
-            handleNewPurchaseTypeChange();
-
-            const modal = document.getElementById('purchase-modal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closePurchaseModal() {
-            const modal = document.getElementById('purchase-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function handleNewPurchaseTypeChange() {
-            const typeEl = document.getElementById('purchase-type');
-            const volWrap = document.getElementById('purchase-volume-wrapper');
-            const merchWrap = document.getElementById('purchase-merchant-wrapper');
-            if (!typeEl || !volWrap || !merchWrap) return;
-
-            if (isVolumeIgnoredType(typeEl.value)) {
-                volWrap.classList.add('hidden');
-                merchWrap.classList.add('col-span-2');
-            } else {
-                volWrap.classList.remove('hidden');
-                merchWrap.classList.remove('col-span-2');
-            }
-        }
-
-        function handlePhotoUpload(event, target) {
+        // =====================================================================
+        // PHOTO UPLOAD & URL LINK HANDLERS
+        // =====================================================================
+        function handlePhotoUpload(event, mode) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
 
@@ -1568,7 +1618,8 @@
             reader.onload = function (e) {
                 const img = new Image();
                 img.onload = function () {
-                    const maxDim = 240;
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 480;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -1580,27 +1631,24 @@
                             h = maxDim;
                         }
                     }
-                    const canvas = document.createElement('canvas');
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.8);
 
-                    if (target === 'new') {
-                        state.tempNewPhotoBase64 = dataUrl;
+                    if (mode === 'new') {
+                        state.tempNewPhotoBase64 = compressed;
                         const urlInput = document.getElementById('purchase-photo-url');
                         if (urlInput) urlInput.value = '';
+                        updatePhotoPreviewBox('photo-preview-box', compressed);
                         const clearBtn = document.getElementById('new-photo-clear-btn');
                         if (clearBtn) clearBtn.classList.remove('hidden');
-                        const box = document.getElementById('photo-preview-box');
-                        if (box) box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover">`;
                     } else {
-                        state.tempEditPhotoBase64 = dataUrl;
+                        state.tempEditPhotoBase64 = compressed;
                         const urlInput = document.getElementById('edit-photo-url');
                         if (urlInput) urlInput.value = '';
-                        const box = document.getElementById('edit-photo-preview-box');
-                        if (box) box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover">`;
+                        updatePhotoPreviewBox('edit-photo-preview-box', compressed);
                     }
                 };
                 img.src = e.target.result;
@@ -1608,56 +1656,81 @@
             reader.readAsDataURL(file);
         }
 
-        function handlePhotoUrlInput(rawUrl, target) {
-            const url = (rawUrl || '').trim();
-            if (target === 'new') {
-                const fileInput = document.getElementById('purchase-photo-input');
-                if (fileInput) fileInput.value = '';
+        function handlePhotoUrlInput(url, mode) {
+            const trimmed = (url || '').trim();
+            if (mode === 'new') {
+                state.tempNewPhotoBase64 = trimmed;
+                updatePhotoPreviewBox('photo-preview-box', trimmed);
                 const clearBtn = document.getElementById('new-photo-clear-btn');
-                const box = document.getElementById('photo-preview-box');
-
-                if (!url) {
-                    state.tempNewPhotoBase64 = '';
-                    if (clearBtn) clearBtn.classList.add('hidden');
-                    if (box) box.innerHTML = '<i class="ph ph-camera-plus text-2xl"></i>';
-                    return;
-                }
-
-                state.tempNewPhotoBase64 = url;
-                if (clearBtn) clearBtn.classList.remove('hidden');
-                if (box) {
-                    box.innerHTML = `<img src="${escapeHtml(url)}" alt="Preview" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'ph ph-warning-circle text-xl text-amber-500\\'></i>';" class="w-full h-full object-cover">`;
-                }
+                if (clearBtn) clearBtn.classList.toggle('hidden', !trimmed);
             } else {
-                const fileInput = document.getElementById('edit-photo-input');
-                if (fileInput) fileInput.value = '';
-                const box = document.getElementById('edit-photo-preview-box');
-
-                if (!url) {
-                    state.tempEditPhotoBase64 = '';
-                    if (box) box.innerHTML = '<i class="ph ph-image text-2xl"></i>';
-                    return;
-                }
-
-                state.tempEditPhotoBase64 = url;
-                if (box) {
-                    box.innerHTML = `<img src="${escapeHtml(url)}" alt="Preview" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'ph ph-warning-circle text-xl text-amber-500\\'></i>';" class="w-full h-full object-cover">`;
-                }
+                state.tempEditPhotoBase64 = trimmed;
+                updatePhotoPreviewBox('edit-photo-preview-box', trimmed);
             }
         }
 
-        function clearPhotoInput(target) {
-            if (target === 'new') {
+        function clearPhotoInput(mode) {
+            if (mode === 'new') {
                 state.tempNewPhotoBase64 = '';
                 const fileInput = document.getElementById('purchase-photo-input');
-                if (fileInput) fileInput.value = '';
                 const urlInput = document.getElementById('purchase-photo-url');
-                if (urlInput) urlInput.value = '';
                 const clearBtn = document.getElementById('new-photo-clear-btn');
+                if (fileInput) fileInput.value = '';
+                if (urlInput) urlInput.value = '';
                 if (clearBtn) clearBtn.classList.add('hidden');
-                const box = document.getElementById('photo-preview-box');
-                if (box) box.innerHTML = '<i class="ph ph-camera-plus text-2xl"></i>';
+                updatePhotoPreviewBox('photo-preview-box', '');
+            } else {
+                removeEditPhoto();
             }
+        }
+
+        function removeEditPhoto() {
+            state.tempEditPhotoBase64 = '';
+            const fileInput = document.getElementById('edit-photo-input');
+            const urlInput = document.getElementById('edit-photo-url');
+            if (fileInput) fileInput.value = '';
+            if (urlInput) urlInput.value = '';
+            updatePhotoPreviewBox('edit-photo-preview-box', '');
+        }
+
+        function updatePhotoPreviewBox(boxId, src) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            if (src) {
+                box.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'ph ph-warning-circle text-xl text-terracotta-500\\'></i>'">`;
+            } else {
+                box.innerHTML = `<i class="ph ph-camera-plus text-2xl"></i>`;
+            }
+        }
+
+        // =====================================================================
+        // MODAL 1: ADD NEW PURCHASE (WITH AUTOMATIC MERGING)
+        // =====================================================================
+        function handleNewPurchaseTypeChange() {
+            const type = document.getElementById('purchase-type').value;
+            const volWrapper = document.getElementById('purchase-volume-wrapper');
+            const merchWrapper = document.getElementById('purchase-merchant-wrapper');
+            const hideVol = isVolumeIgnoredType(type);
+
+            if (volWrapper) volWrapper.classList.toggle('hidden', hideVol);
+            if (merchWrapper) {
+                merchWrapper.classList.toggle('col-span-2', hideVol);
+            }
+        }
+
+        function openPurchaseModal() {
+            const form = document.getElementById('new-purchase-form');
+            if (form) form.reset();
+            state.tempNewPhotoBase64 = '';
+            updatePhotoPreviewBox('photo-preview-box', '');
+            const clearBtn = document.getElementById('new-photo-clear-btn');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            handleNewPurchaseTypeChange();
+            document.getElementById('purchase-modal').classList.remove('hidden');
+        }
+
+        function closePurchaseModal() {
+            document.getElementById('purchase-modal').classList.add('hidden');
         }
 
         function handleNewPurchaseSubmit(event) {
@@ -1669,56 +1742,63 @@
             const rawVolume = document.getElementById('purchase-volume').value.trim();
             const volume = isVolumeIgnoredType(type) ? '' : rawVolume;
             const merchant = document.getElementById('purchase-merchant').value.trim();
-            const purchaseDate = document.getElementById('purchase-date').value;
+            const purchaseDate = document.getElementById('purchase-date').value || '';
             const expiryDate = document.getElementById('purchase-expiry').value || '';
-            const qty = Math.max(1, parseInt(document.getElementById('purchase-qty').value, 10) || 1);
-            const rawPrice = document.getElementById('purchase-price').value;
-            const price = rawPrice !== '' ? parseFloat(rawPrice) : null;
-            const isTravelSize = Boolean(document.getElementById('purchase-travel-size')?.checked);
+            const quantity = Math.max(1, parseInt(document.getElementById('purchase-qty').value, 10) || 1);
+            const priceVal = document.getElementById('purchase-price').value;
+            const price = priceVal !== '' ? Number(priceVal) : null;
+            const isTravelSize = document.getElementById('purchase-travel-size').checked;
             const notes = document.getElementById('purchase-notes').value.trim();
 
-            const normBrand = normalizeMatchKey(brand);
-            const normName = normalizeMatchKey(name);
-            const normVol = isVolumeIgnoredType(type) ? '' : normalizeMatchKey(volume);
+            const newRecord = {
+                id: 'pr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                merchant,
+                purchaseDate,
+                quantity,
+                price,
+                expiryDate
+            };
 
+            // Check for existing matching item (Brand + Product Name + Volume, ignoring volume for Paper Mask & Acne Patch)
             const existing = state.products.find(p => {
-                const pBrand = normalizeMatchKey(p.brand);
-                const pName = normalizeMatchKey(p.name);
-                const pVol = isVolumeIgnoredType(p.type) ? '' : normalizeMatchKey(p.volume);
-                return pBrand === normBrand && pName === normName && pVol === normVol && Boolean(p.isTravelSize) === isTravelSize;
+                const sameBrand = (p.brand || '').toLowerCase() === brand.toLowerCase();
+                const sameName = (p.name || '').toLowerCase() === name.toLowerCase();
+                if (!sameBrand || !sameName) return false;
+                if (isVolumeIgnoredType(type) || isVolumeIgnoredType(p.type)) return true;
+                return (p.volume || '').toLowerCase() === volume.toLowerCase();
             });
 
             if (existing) {
-                const records = getProductPurchaseRecords(existing);
-                records.push({
-                    id: generateId(),
-                    merchant,
-                    purchaseDate,
-                    quantity: qty,
-                    price,
-                    expiryDate
-                });
-                existing.purchaseHistory = records;
-                existing.quantity = (Number(existing.quantity) || 0) + qty;
-                existing.initialQuantity = (Number(existing.initialQuantity) || 0) + qty;
-                existing.expiryDate = getEarliestExpiry(existing.expiryDate, expiryDate);
-                if (isTravelSize) existing.isTravelSize = true;
-                if (state.tempNewPhotoBase64 && !existing.photo) {
+                existing.quantity = (Number(existing.quantity) || 0) + quantity;
+                existing.merchant = merchant || existing.merchant;
+                if (purchaseDate && (!existing.purchaseDate || purchaseDate > existing.purchaseDate)) {
+                    existing.purchaseDate = purchaseDate;
+                }
+                if (expiryDate && (!existing.expiryDate || expiryDate < existing.expiryDate)) {
+                    existing.expiryDate = expiryDate;
+                }
+                if (state.tempNewPhotoBase64) {
                     existing.photo = state.tempNewPhotoBase64;
+                }
+                if (isTravelSize) {
+                    existing.isTravelSize = true;
                 }
                 if (notes) {
                     existing.notes = existing.notes ? `${existing.notes} · ${notes}` : notes;
                 }
-                existing.createdAt = Date.now();
+                existing.purchaseRecords = getProductPurchaseRecords(existing);
+                existing.purchaseRecords.push(newRecord);
+
                 saveState();
+                updateOverviewMetrics();
+                renderStorageView();
                 closePurchaseModal();
-                renderAll();
-                showToast(`Merged +${qty} into existing ${existing.name}`);
+                showToast(`Merged +${quantity} into existing "${existing.name}"`);
                 return;
             }
 
             const newProduct = {
-                id: generateId(),
+                id: 'prod-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 type,
                 brand,
                 name,
@@ -1726,165 +1806,27 @@
                 merchant,
                 purchaseDate,
                 expiryDate,
-                quantity: qty,
+                quantity,
                 inUseQuantity: 0,
-                initialQuantity: qty,
                 price,
                 isTravelSize,
-                liked: false,
-                notes,
                 photo: state.tempNewPhotoBase64 || '',
-                purchaseHistory: [{
-                    id: generateId(),
-                    merchant,
-                    purchaseDate,
-                    quantity: qty,
-                    price,
-                    expiryDate
-                }],
-                createdAt: Date.now()
+                notes,
+                createdAt: Date.now(),
+                purchaseRecords: [newRecord]
             };
 
             state.products.unshift(newProduct);
             saveState();
+            updateOverviewMetrics();
+            renderStorageView();
             closePurchaseModal();
-            renderAll();
-            showToast(`Added ${name} to Storage`);
+            showToast(`Added "${name}" to Storage`);
         }
 
-        function openDetailModal(id) {
-            const p = state.products.find(item => item.id === id);
-            if (!p) return;
-
-            state.activeDetailProductId = id;
-            const editBtn = document.getElementById('detail-edit-btn');
-            if (editBtn) {
-                editBtn.onclick = function () {
-                    openEditModal(id);
-                };
-            }
-
-            const meta = getTypeMeta(p.type);
-            const exp = evaluateExpiry(p.expiryDate);
-            const storedQty = Number(p.quantity) || 0;
-            const usingQty = Number(p.inUseQuantity) || 0;
-            const records = getProductPurchaseRecords(p);
-            const pricing = getProductPricingSummary(p);
-
-            const thumbHtml = p.photo
-                ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center ${meta.color}\\'><i class=\\'ph-fill ${meta.icon} text-3xl\\'></i></div>';" class="w-full h-full object-cover">`
-                : `<div class="w-full h-full flex items-center justify-center ${meta.color}"><i class="ph-fill ${meta.icon} text-3xl"></i></div>`;
-
-            const historyHtml = records.map((rec, idx) => `
-                <div class="flex items-center justify-between py-2 border-b border-cream-200/70 last:border-none text-xs">
-                    <div class="min-w-0 pr-2">
-                        <div class="font-semibold text-stone-800 truncate">${escapeHtml(rec.merchant || 'Store')} <span class="text-stone-400 font-normal">· ${formatMonthYear(rec.purchaseDate)}</span></div>
-                        <div class="text-[11px] text-stone-500">Qty: ${rec.quantity}${rec.expiryDate ? ` · Exp ${formatFullDate(rec.expiryDate)}` : ''}</div>
-                    </div>
-                    <div class="text-right shrink-0 font-bold text-stone-700">
-                        ${rec.price !== null && rec.price !== undefined ? `$${Number(rec.price).toFixed(2)}` : '—'}
-                    </div>
-                </div>
-            `).join('');
-
-            const body = document.getElementById('detail-modal-body');
-            if (body) {
-                body.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <div class="w-20 h-20 rounded-2xl overflow-hidden border border-cream-200 shrink-0 shadow-card">
-                            ${thumbHtml}
-                        </div>
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-bold uppercase tracking-wider text-sage-600">${escapeHtml(p.brand)}</span>
-                                <span class="text-[11px] px-2 py-0.5 rounded-lg bg-cream-200/70 text-stone-600 font-medium">${escapeHtml(p.type)}</span>
-                                ${p.isTravelSize ? `<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200/70 text-sky-700 font-semibold"><i class="ph-fill ph-airplane-tilt text-xs"></i> Travel Size</span>` : ''}
-                                ${p.volume && !isVolumeIgnoredType(p.type) ? `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-white border border-cream-200 text-stone-600 font-medium">${escapeHtml(p.volume)}</span>` : ''}
-                            </div>
-                            <h3 class="font-display font-bold text-base text-stone-800 leading-snug">${escapeHtml(p.name)}</h3>
-                            <div class="pt-0.5">
-                                <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-lg ${exp.badgeClass}">${escapeHtml(exp.label)}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Stock Counters -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-white p-3 rounded-2xl border border-cream-200">
-                            <div class="text-[11px] font-medium text-stone-500">Currently Using</div>
-                            <div class="text-xl font-extrabold text-terracotta-600 mt-0.5">${usingQty}</div>
-                        </div>
-                        <div class="bg-white p-3 rounded-2xl border border-cream-200">
-                            <div class="text-[11px] font-medium text-stone-500">Stored (Sealed)</div>
-                            <div class="text-xl font-extrabold text-sage-700 mt-0.5">${storedQty}</div>
-                        </div>
-                    </div>
-
-                    <!-- Quick Actions -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        ${usingQty > 0 ? `
-                            <button type="button" onclick="finishUsingUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-terracotta-500 text-white font-semibold text-xs shadow-card hover:bg-terracotta-600 active:scale-95 transition-all flex items-center justify-center gap-1.5">
-                                <i class="ph-bold ph-check-circle text-base"></i>
-                                <span>Finish Using (-1)</span>
-                            </button>
-                        ` : (storedQty > 0 ? `
-                            <button type="button" onclick="startUsingUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-sage-600 text-white font-semibold text-xs shadow-card hover:bg-sage-700 active:scale-95 transition-all flex items-center justify-center gap-1.5">
-                                <i class="ph-bold ph-sparkle text-base"></i>
-                                <span>Start Using (-1)</span>
-                            </button>
-                        ` : `
-                            <button type="button" onclick="restockOneUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-sage-600 text-white font-semibold text-xs shadow-card hover:bg-sage-700 active:scale-95 transition-all flex items-center justify-center gap-1.5">
-                                <i class="ph-bold ph-plus text-base"></i>
-                                <span>Restock (+1)</span>
-                            </button>
-                        `)}
-
-                        <button type="button" onclick="openPurchaseAgainModal('${p.id}')" class="py-3 px-3 rounded-2xl bg-white border border-sage-300 text-sage-700 font-semibold text-xs shadow-card hover:bg-sage-50 active:scale-95 transition-all flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-bag-simple text-base"></i>
-                            <span>Purchase again</span>
-                        </button>
-                    </div>
-
-                    ${usingQty > 0 && storedQty > 0 ? `
-                        <button type="button" onclick="startUsingUnit('${p.id}')" class="w-full py-2.5 px-3 rounded-xl bg-sage-50 border border-sage-200 text-sage-700 font-semibold text-xs hover:bg-sage-100 active:scale-95 transition-all">
-                            Open Another Unit from Storage (-1)
-                        </button>
-                    ` : ''}
-
-                    ${p.notes ? `
-                        <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Notes</div>
-                            <p class="text-xs text-stone-700 leading-relaxed">${escapeHtml(p.notes)}</p>
-                        </div>
-                    ` : ''}
-
-                    <!-- Purchase History -->
-                    <div class="bg-white p-3.5 rounded-2xl border border-cream-200 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Purchase History (${records.length})</span>
-                            ${pricing ? `<span class="text-[11px] font-semibold text-sage-700">Total $${pricing.totalSpent.toFixed(2)}</span>` : ''}
-                        </div>
-                        <div>${historyHtml}</div>
-                    </div>
-                `;
-            }
-
-            const modal = document.getElementById('detail-modal');
-            if (modal) modal.classList.remove('hidden');
-        }
-
-        function closeDetailModal() {
-            const modal = document.getElementById('detail-modal');
-            if (modal) modal.classList.add('hidden');
-            state.activeDetailProductId = null;
-        }
-
-        function editFromDetailModal() {
-            if (state.activeDetailProductId) {
-                openEditModal(state.activeDetailProductId);
-            }
-        }
-
+        // =====================================================================
+        // MODAL 2: EDIT PRODUCT DETAILS
+        // =====================================================================
         function openEditModal(id) {
             const p = state.products.find(item => item.id === id);
             if (!p) return;
@@ -1900,39 +1842,21 @@
             document.getElementById('edit-in-use-qty').value = Number(p.inUseQuantity) || 0;
             document.getElementById('edit-qty').value = Number(p.quantity) || 0;
             document.getElementById('edit-price').value = p.price !== null && p.price !== undefined ? p.price : '';
-            const editTravelEl = document.getElementById('edit-travel-size');
-            if (editTravelEl) editTravelEl.checked = Boolean(p.isTravelSize);
+            document.getElementById('edit-travel-size').checked = Boolean(p.isTravelSize);
             document.getElementById('edit-notes').value = p.notes || '';
 
             state.tempEditPhotoBase64 = p.photo || '';
-            const editUrlInput = document.getElementById('edit-photo-url');
-            if (editUrlInput) {
-                editUrlInput.value = p.photo && /^https?:\/\//i.test(p.photo) ? p.photo : '';
-            }
-            const previewBox = document.getElementById('edit-photo-preview-box');
-            if (previewBox) {
-                previewBox.innerHTML = p.photo
-                    ? `<img src="${escapeHtml(p.photo)}" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'ph ph-image text-2xl\\'></i>';" class="w-full h-full object-cover">`
-                    : '<i class="ph ph-image text-2xl"></i>';
+            updatePhotoPreviewBox('edit-photo-preview-box', state.tempEditPhotoBase64);
+            const urlInput = document.getElementById('edit-photo-url');
+            if (urlInput) {
+                urlInput.value = (p.photo && !p.photo.startsWith('data:')) ? p.photo : '';
             }
 
-            const modal = document.getElementById('edit-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('edit-modal').classList.remove('hidden');
         }
 
         function closeEditModal() {
-            const modal = document.getElementById('edit-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function removeEditPhoto() {
-            state.tempEditPhotoBase64 = '';
-            const editUrlInput = document.getElementById('edit-photo-url');
-            if (editUrlInput) editUrlInput.value = '';
-            const editFileInput = document.getElementById('edit-photo-input');
-            if (editFileInput) editFileInput.value = '';
-            const previewBox = document.getElementById('edit-photo-preview-box');
-            if (previewBox) previewBox.innerHTML = '<i class="ph ph-image text-2xl"></i>';
+            document.getElementById('edit-modal').classList.add('hidden');
         }
 
         function handleEditProductSubmit(event) {
@@ -1946,37 +1870,177 @@
             p.name = document.getElementById('edit-name').value.trim();
             p.volume = isVolumeIgnoredType(p.type) ? '' : document.getElementById('edit-volume').value.trim();
             p.merchant = document.getElementById('edit-merchant').value.trim();
-            p.purchaseDate = document.getElementById('edit-date').value;
+            p.purchaseDate = document.getElementById('edit-date').value || '';
             p.expiryDate = document.getElementById('edit-expiry').value || '';
             p.inUseQuantity = Math.max(0, parseInt(document.getElementById('edit-in-use-qty').value, 10) || 0);
             p.quantity = Math.max(0, parseInt(document.getElementById('edit-qty').value, 10) || 0);
-            const rawPrice = document.getElementById('edit-price').value;
-            p.price = rawPrice !== '' ? parseFloat(rawPrice) : null;
-            const editTravelEl = document.getElementById('edit-travel-size');
-            p.isTravelSize = editTravelEl ? Boolean(editTravelEl.checked) : false;
+            const priceVal = document.getElementById('edit-price').value;
+            p.price = priceVal !== '' ? Number(priceVal) : null;
+            p.isTravelSize = document.getElementById('edit-travel-size').checked;
             p.notes = document.getElementById('edit-notes').value.trim();
             p.photo = state.tempEditPhotoBase64 || '';
 
             saveState();
+            updateOverviewMetrics();
+            renderStorageView();
             closeEditModal();
-            renderAll();
             if (state.activeDetailProductId === id) {
-                openDetailModal(id);
+                renderDetailModalBody(p);
             }
-            showToast('Updated product details');
+            showToast('Product details updated');
         }
 
         function deleteProductFromEdit() {
             const id = document.getElementById('edit-product-id').value;
-            const idx = state.products.findIndex(item => item.id === id);
-            if (idx === -1) return;
-            const name = state.products[idx].name;
-            state.products.splice(idx, 1);
+            if (!id) return;
+            state.products = state.products.filter(p => p.id !== id);
             saveState();
+            updateOverviewMetrics();
+            renderStorageView();
             closeEditModal();
-            closeDetailModal();
-            renderAll();
-            showToast(`Deleted ${name}`);
+            if (state.activeDetailProductId === id) {
+                closeDetailModal();
+            }
+            showToast('Product deleted');
+        }
+
+        // =====================================================================
+        // MODAL 3 & 3B: PRODUCT DETAIL SHEET & PURCHASE AGAIN
+        // =====================================================================
+        function openDetailModal(id) {
+            const p = state.products.find(item => item.id === id);
+            if (!p) return;
+            state.activeDetailProductId = id;
+            renderDetailModalBody(p);
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            state.activeDetailProductId = null;
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function editFromDetailModal() {
+            if (!state.activeDetailProductId) return;
+            openEditModal(state.activeDetailProductId);
+        }
+
+        function renderDetailModalBody(p) {
+            const body = document.getElementById('detail-modal-body');
+            if (!body) return;
+
+            const storedQty = Number(p.quantity) || 0;
+            const usingQty = Number(p.inUseQuantity) || 0;
+            const exp = evaluateExpiry(p.expiryDate);
+            const records = getProductPurchaseRecords(p);
+
+            const historyHtml = records.slice().reverse().map(rec => {
+                const unitPrice = (rec.price !== null && rec.price !== undefined && rec.quantity > 0)
+                    ? `$${(rec.price / rec.quantity).toFixed(2)}/ea`
+                    : '';
+                const totalPrice = (rec.price !== null && rec.price !== undefined)
+                    ? `$${Number(rec.price).toFixed(2)}`
+                    : '—';
+
+                return `
+                    <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="text-xs font-bold text-stone-800 truncate">${escapeHtml(rec.merchant || 'Unknown Store')}</div>
+                            <div class="text-[11px] text-stone-500 flex items-center gap-1.5 flex-wrap">
+                                ${rec.purchaseDate ? `<span>Purchased ${escapeHtml(formatMonthYear(rec.purchaseDate))}</span><span>·</span>` : ''}
+                                <span>Qty: ${rec.quantity}</span>
+                                ${rec.expiryDate ? `<span>· Exp ${escapeHtml(formatFullDate(rec.expiryDate))}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-xs font-extrabold text-stone-800">${totalPrice}</div>
+                            ${unitPrice ? `<div class="text-[10px] text-stone-400">${unitPrice}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="flex items-start gap-3.5 bg-white p-4 rounded-2xl border border-cream-200 shadow-card">
+                    ${getProductThumbnailHtml(p, 'w-16 h-16')}
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs font-bold uppercase tracking-wide text-sage-600">${escapeHtml(p.brand)}</span>
+                            ${p.isTravelSize ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-600 text-[10px] font-bold"><i class="ph-fill ph-airplane-tilt"></i> Travel Size</span>` : ''}
+                        </div>
+                        <h3 class="font-display font-bold text-base text-stone-800 leading-snug">${escapeHtml(p.name)}</h3>
+                        <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-cream-100 text-stone-600 text-xs font-medium">${escapeHtml(p.type)}</span>
+                            ${(!isVolumeIgnoredType(p.type) && p.volume) ? `<span class="px-2.5 py-0.5 rounded-lg bg-cream-100 text-stone-600 text-xs font-medium">${escapeHtml(p.volume)}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock & Expiry Summary -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-white p-3 rounded-2xl border border-cream-200 text-center">
+                        <div class="text-[11px] font-medium text-stone-400">Using</div>
+                        <div class="text-lg font-extrabold text-terracotta-600 mt-0.5">${usingQty}</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-cream-200 text-center">
+                        <div class="text-[11px] font-medium text-stone-400">Stored</div>
+                        <div class="text-lg font-extrabold text-sage-700 mt-0.5">${storedQty}</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-cream-200 text-center flex flex-col justify-center">
+                        <div class="text-[11px] font-medium text-stone-400">Expiry</div>
+                        <div class="text-xs font-bold text-stone-700 mt-0.5">${p.expiryDate ? escapeHtml(formatFullDate(p.expiryDate)) : 'None'}</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Start Using / Finish Using / Restock + Purchase Again -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    ${storedQty > 0 ? `
+                        <button type="button" onclick="openProductUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-terracotta-500 text-white font-semibold text-xs shadow-card hover:bg-terracotta-600 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-sparkle text-sm"></i>
+                            <span>Start Using (-1)</span>
+                        </button>
+                    ` : (usingQty > 0 ? `
+                        <button type="button" onclick="finishInUseUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-terracotta-500 text-white font-semibold text-xs shadow-card hover:bg-terracotta-600 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-check-circle text-sm"></i>
+                            <span>Finish Using (-1)</span>
+                        </button>
+                    ` : `
+                        <button type="button" onclick="quickRestockUnit('${p.id}')" class="py-3 px-3 rounded-2xl bg-cream-200 text-stone-800 font-semibold text-xs hover:bg-cream-300 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-plus text-sm"></i>
+                            <span>Restock (+1)</span>
+                        </button>
+                    `)}
+                    <button type="button" onclick="openPurchaseAgainModal('${p.id}')" class="py-3 px-3 rounded-2xl bg-sage-600 text-white font-semibold text-xs shadow-card hover:bg-sage-700 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-bag-simple text-sm"></i>
+                        <span>Purchase again</span>
+                    </button>
+                </div>
+
+                ${usingQty > 0 && storedQty > 0 ? `
+                    <button type="button" onclick="finishInUseUnit('${p.id}')" class="w-full py-2.5 px-3 rounded-2xl bg-white border border-cream-300 text-stone-700 font-semibold text-xs hover:bg-cream-100 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5">
+                        <i class="ph-bold ph-check-circle text-terracotta-500 text-sm"></i>
+                        <span>Finish 1 Opened Unit (-1 Using)</span>
+                    </button>
+                ` : ''}
+
+                ${p.notes ? `
+                    <div class="bg-white p-3.5 rounded-2xl border border-cream-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Notes</div>
+                        <p class="text-xs text-stone-700 leading-relaxed">${escapeHtml(p.notes)}</p>
+                    </div>
+                ` : ''}
+
+                <!-- Purchase History Breakdown -->
+                <div class="bg-white p-4 rounded-2xl border border-cream-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400">Purchase History (${records.length})</h4>
+                        <span class="px-2 py-0.5 rounded-lg border text-[10px] font-semibold ${exp.badgeClass}">${escapeHtml(exp.label)}</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${historyHtml}
+                    </div>
+                </div>
+            `;
         }
 
         function openPurchaseAgainModal(id) {
@@ -1984,23 +2048,18 @@
             if (!p) return;
 
             document.getElementById('pa-product-id').value = p.id;
-            const sub = document.getElementById('purchase-again-subtitle');
-            if (sub) sub.textContent = `${p.brand} · ${p.name}`;
-
-            const now = new Date();
-            document.getElementById('pa-date').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('purchase-again-subtitle').textContent = `${p.brand} — ${p.name}`;
+            document.getElementById('pa-date').value = '';
             document.getElementById('pa-merchant').value = p.merchant || '';
             document.getElementById('pa-expiry').value = '';
             document.getElementById('pa-qty').value = 1;
             document.getElementById('pa-price').value = '';
 
-            const modal = document.getElementById('purchase-again-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('purchase-again-modal').classList.remove('hidden');
         }
 
         function closePurchaseAgainModal() {
-            const modal = document.getElementById('purchase-again-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('purchase-again-modal').classList.add('hidden');
         }
 
         function handlePurchaseAgainSubmit(event) {
@@ -2009,115 +2068,130 @@
             const p = state.products.find(item => item.id === id);
             if (!p) return;
 
-            const purchaseDate = document.getElementById('pa-date').value;
+            const purchaseDate = document.getElementById('pa-date').value || '';
             const merchant = document.getElementById('pa-merchant').value.trim();
             const expiryDate = document.getElementById('pa-expiry').value || '';
-            const qty = Math.max(1, parseInt(document.getElementById('pa-qty').value, 10) || 1);
-            const rawPrice = document.getElementById('pa-price').value;
-            const price = rawPrice !== '' ? parseFloat(rawPrice) : null;
+            const quantity = Math.max(1, parseInt(document.getElementById('pa-qty').value, 10) || 1);
+            const priceVal = document.getElementById('pa-price').value;
+            const price = priceVal !== '' ? Number(priceVal) : null;
 
-            const records = getProductPurchaseRecords(p);
-            records.push({
-                id: generateId(),
+            const newRecord = {
+                id: 'pr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 merchant,
                 purchaseDate,
-                quantity: qty,
+                quantity,
                 price,
                 expiryDate
-            });
+            };
 
-            p.purchaseHistory = records;
-            p.quantity = (Number(p.quantity) || 0) + qty;
-            p.initialQuantity = (Number(p.initialQuantity) || 0) + qty;
-            p.expiryDate = getEarliestExpiry(p.expiryDate, expiryDate);
-            p.createdAt = Date.now();
+            p.quantity = (Number(p.quantity) || 0) + quantity;
+            p.merchant = merchant || p.merchant;
+            if (purchaseDate && (!p.purchaseDate || purchaseDate > p.purchaseDate)) {
+                p.purchaseDate = purchaseDate;
+            }
+            if (expiryDate && (!p.expiryDate || expiryDate < p.expiryDate)) {
+                p.expiryDate = expiryDate;
+            }
+            p.purchaseRecords = getProductPurchaseRecords(p);
+            p.purchaseRecords.push(newRecord);
 
             saveState();
+            updateOverviewMetrics();
+            renderStorageView();
             closePurchaseAgainModal();
-            renderAll();
             if (state.activeDetailProductId === id) {
-                openDetailModal(id);
+                renderDetailModalBody(p);
             }
-            showToast(`Added +${qty} to ${p.name}`);
+            showToast(`Added +${quantity} batch to "${p.name}"`);
         }
 
+        // =====================================================================
+        // MODAL 4: STORAGE STATISTICS
+        // =====================================================================
         function openStatsModal() {
-            const activeProducts = state.products.filter(p => (Number(p.quantity) || 0) > 0 || (Number(p.inUseQuantity) || 0) > 0);
-            const totalUnits = state.products.reduce((sum, p) => sum + (Number(p.quantity) || 0) + (Number(p.inUseQuantity) || 0), 0);
-            const expiringCount = activeProducts.filter(p => {
-                const exp = evaluateExpiry(p.expiryDate);
-                return exp.status === 'expired' || exp.status === 'soon';
-            }).length;
+            const totalProducts = state.products.filter(p => (Number(p.quantity) || 0) + (Number(p.inUseQuantity) || 0) > 0).length;
+            let totalUnits = 0;
+            let expiringCount = 0;
+            const typeMap = {};
 
-            document.getElementById('stat-total-products').textContent = activeProducts.length;
+            state.products.forEach(p => {
+                const units = (Number(p.quantity) || 0) + (Number(p.inUseQuantity) || 0);
+                if (units <= 0) return;
+
+                totalUnits += units;
+                const exp = evaluateExpiry(p.expiryDate);
+                if (exp.status === 'expired' || exp.status === 'soon') {
+                    expiringCount += 1;
+                }
+
+                const t = p.type || 'Other';
+                if (!typeMap[t]) typeMap[t] = { items: 0, units: 0 };
+                typeMap[t].items += 1;
+                typeMap[t].units += units;
+            });
+
+            document.getElementById('stat-total-products').textContent = totalProducts;
             document.getElementById('stat-total-units').textContent = totalUnits;
             document.getElementById('stat-expiring-count').textContent = expiringCount;
 
-            const breakdownEl = document.getElementById('stats-type-breakdown');
-            const byType = {};
-            activeProducts.forEach(p => {
-                const t = p.type || 'Other';
-                if (!byType[t]) byType[t] = { items: 0, units: 0 };
-                byType[t].items += 1;
-                byType[t].units += (Number(p.quantity) || 0) + (Number(p.inUseQuantity) || 0);
-            });
+            const breakdownContainer = document.getElementById('stats-type-breakdown');
+            const entries = Object.entries(typeMap).sort((a, b) => b[1].units - a[1].units);
 
-            const sortedTypes = Object.entries(byType).sort((a, b) => b[1].units - a[1].units);
-            if (breakdownEl) {
-                if (sortedTypes.length === 0) {
-                    breakdownEl.innerHTML = '<p class="text-xs text-stone-400 text-center py-3">No active products yet.</p>';
-                } else {
-                    breakdownEl.innerHTML = sortedTypes.map(([type, info]) => {
-                        const meta = getTypeMeta(type);
-                        const pct = totalUnits > 0 ? Math.round((info.units / totalUnits) * 100) : 0;
-                        return `
-                            <div class="space-y-1">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-semibold text-stone-700 flex items-center gap-1.5">
-                                        <i class="ph-fill ${meta.icon} text-sage-600"></i> ${escapeHtml(type)}
-                                    </span>
-                                    <span class="text-stone-500 font-medium">${info.items} · ${info.units} units</span>
-                                </div>
-                                <div class="w-full h-1.5 bg-cream-100 rounded-full overflow-hidden">
-                                    <div class="h-full bg-sage-500 rounded-full" style="width: ${pct}%"></div>
-                                </div>
+            if (entries.length === 0) {
+                breakdownContainer.innerHTML = `<p class="text-xs text-stone-400 text-center py-3">No active products in storage yet.</p>`;
+            } else {
+                breakdownContainer.innerHTML = entries.map(([type, data]) => {
+                    const pct = totalUnits > 0 ? Math.round((data.units / totalUnits) * 100) : 0;
+                    const meta = PRODUCT_TYPE_META[type] || PRODUCT_TYPE_META['Other'];
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-stone-700 flex items-center gap-1.5">
+                                    <i class="ph-fill ${meta.icon} text-sage-600"></i>
+                                    ${escapeHtml(type)}
+                                </span>
+                                <span class="text-stone-500 font-medium">${data.items} · <strong class="text-stone-800">${data.units}</strong></span>
                             </div>
-                        `;
-                    }).join('');
-                }
+                            <div class="w-full h-1.5 rounded-full bg-cream-100 overflow-hidden">
+                                <div class="h-full rounded-full bg-sage-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
             }
 
-            const modal = document.getElementById('stats-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('stats-modal').classList.remove('hidden');
         }
 
         function closeStatsModal() {
-            const modal = document.getElementById('stats-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('stats-modal').classList.add('hidden');
         }
 
+        // =====================================================================
+        // MODAL 5: BACKUP & DATA SETTINGS
+        // =====================================================================
         function openSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            if (modal) modal.classList.remove('hidden');
+            document.getElementById('settings-modal').classList.remove('hidden');
         }
 
         function closeSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('settings-modal').classList.add('hidden');
         }
 
         function exportDataBackup() {
-            const payload = JSON.stringify({
+            const payload = {
                 app: 'Skincare Shelf',
                 exportedAt: new Date().toISOString(),
                 products: state.products
-            }, null, 2);
-            const blob = new Blob([payload], { type: 'application/json' });
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `skincare-shelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `skincare-shelf-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast('Backup JSON exported');
         }
@@ -2125,136 +2199,44 @@
         function importDataBackup(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
             reader.onload = function (e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed && Array.isArray(parsed.products)) {
-                        state.products = parsed.products.map(p => ({
-                            ...p,
-                            inUseQuantity: Number(p.inUseQuantity || 0),
-                            isTravelSize: Boolean(p.isTravelSize)
-                        }));
-                        saveState();
-                        closeSettingsModal();
-                        renderAll();
-                        showToast(`Imported ${state.products.length} items`);
-                    } else {
-                        showToast('Invalid backup file format', 'warning');
-                    }
+                    const list = Array.isArray(parsed) ? parsed : parsed.products;
+                    if (!Array.isArray(list)) throw new Error('Invalid format');
+                    state.products = list.map(normalizeProduct);
+                    saveState();
+                    updateOverviewMetrics();
+                    renderStorageView();
+                    closeSettingsModal();
+                    showToast(`Imported ${state.products.length} products`);
                 } catch (err) {
-                    showToast('Could not read JSON file', 'warning');
+                    showToast('Invalid backup JSON file', true);
                 }
             };
             reader.readAsText(file);
+            event.target.value = '';
         }
 
         function resetToSampleData() {
-            state.products = getDefaultSeedData();
+            state.products = getSampleProducts();
             saveState();
-            closeSettingsModal();
-            renderAll();
-            showToast('Restored sample shelf');
-        }
-
-        function generateHomeScreenIcons() {
-            try {
-                const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-                    <rect width="512" height="512" rx="112" fill="#FAF7F2"/>
-                    <g transform="translate(26,26) scale(0.9)">
-                        <path d="M64 26 L240 26 L210 456 C209 472 196 484 180 484 L124 484 C108 484 95 472 94 456 Z" fill="#A2B16E"/>
-                        <path d="M64 26 L240 26 L237.5 62 L66.5 62 Z" fill="#F6E9DC"/>
-                        <rect x="104" y="96" width="96" height="46" rx="2" fill="#F6E9DC"/>
-                        <rect x="112" y="162" width="80" height="16" rx="8" fill="#F6E9DC"/>
-                        <path d="M88 380 L216 380 L211 452 L93 452 Z" fill="#F6E9DC"/>
-                        <path d="M128 430 C128 416 138 408 152 408 C166 408 176 416 176 430 L176 452 L128 452 Z" fill="#A2B16E"/>
-                        <path d="M93 452 L211 452 C210 470 196 484 178 484 L126 484 C108 484 94 470 93 452 Z" fill="#B4C27D"/>
-                        <path d="M202 276 C202 246 232 232 274 232 C318 232 346 220 368 196 C400 220 422 246 422 276 Z" fill="#F6E9DC"/>
-                        <rect x="200" y="276" width="224" height="36" fill="#F2A922"/>
-                        <path d="M212 312 L412 312 C432 312 448 328 448 348 L448 452 L176 452 L176 348 C176 328 192 312 212 312 Z" fill="#F4AE24"/>
-                        <ellipse cx="312" cy="390" rx="56" ry="26" fill="#F6E9DC"/>
-                        <path d="M176 452 L448 452 C448 470 434 484 416 484 L208 484 C190 484 176 470 176 452 Z" fill="#E39A1B"/>
-                    </g>
-                </svg>`;
-
-                const img = new Image();
-                const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
-                const url = URL.createObjectURL(svgBlob);
-
-                img.onload = function () {
-                    const renderPng = (size) => {
-                        const c = document.createElement('canvas');
-                        c.width = size;
-                        c.height = size;
-                        const ctx = c.getContext('2d');
-                        ctx.drawImage(img, 0, 0, size, size);
-                        return c.toDataURL('image/png');
-                    };
-
-                    const png180 = renderPng(180);
-                    const png192 = renderPng(192);
-                    const png512 = renderPng(512);
-
-                    const appleLink = document.getElementById('apple-touch-icon-link');
-                    const favLink = document.getElementById('favicon-png-link');
-                    if (appleLink) appleLink.href = png180;
-                    if (favLink) favLink.href = png192;
-
-                    const manifest = {
-                        name: 'Skincare Shelf',
-                        short_name: 'Skincare Shelf',
-                        start_url: '.',
-                        display: 'standalone',
-                        background_color: '#FAF7F2',
-                        theme_color: '#FAF7F2',
-                        icons: [
-                            { src: png192, sizes: '192x192', type: 'image/png' },
-                            { src: png512, sizes: '512x512', type: 'image/png' }
-                        ]
-                    };
-                    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                    const manifestLink = document.getElementById('manifest-link');
-                    if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-                    URL.revokeObjectURL(url);
-                };
-                img.src = url;
-            } catch (e) {
-                console.warn('Home screen icon setup skipped:', e);
-            }
-        }
-
-        let toastTimer = null;
-        function showToast(message, type = 'success') {
-            const banner = document.getElementById('toast-banner');
-            const textEl = document.getElementById('toast-text');
-            const iconEl = document.getElementById('toast-icon');
-            if (!banner || !textEl) return;
-
-            textEl.textContent = message;
-            if (iconEl) {
-                iconEl.className = type === 'warning'
-                    ? 'ph-fill ph-warning-circle text-amber-300 text-base'
-                    : 'ph-fill ph-check-circle text-sage-200 text-base';
-            }
-
-            banner.classList.remove('opacity-0', 'translate-y-3');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                banner.classList.add('opacity-0', 'translate-y-3');
-            }, 2400);
-        }
-
-        function renderAll() {
             updateOverviewMetrics();
-            renderTypeFilterPills();
-            syncStorageViewToggleButton();
             renderStorageView();
+            closeSettingsModal();
+            showToast('Sample shelf restored');
         }
 
+        // =====================================================================
+        // BOOTSTRAP ON WINDOW LOAD
+        // =====================================================================
         window.onload = function () {
             loadState();
-            renderAll();
-            generateHomeScreenIcons();
+            updateOverviewMetrics();
+            renderTypeFilterPills();
+            renderStorageView();
         };
     </script>
 </body>
