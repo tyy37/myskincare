@@ -358,6 +358,16 @@
                         </div>
                     </label>
 
+                    <!-- Origin of Manufacture -->
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1.5">Origin of Manufacture <span class="text-stone-400 font-normal">(Optional)</span></label>
+                        <div class="relative">
+                            <i class="ph ph-globe-hemisphere-west absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-base"></i>
+                            <input id="purchase-origin" type="text" list="origin-suggestions" placeholder="e.g., South Korea, Japan, France, USA"
+                                class="w-full pl-10 pr-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:border-sage-500">
+                        </div>
+                    </div>
+
                     <!-- Purchase Month & Expiry Date -->
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -531,6 +541,11 @@
                             <div class="text-[11px] text-stone-400">Mini / sample size ideal for trips</div>
                         </div>
                     </label>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1.5">Origin of Manufacture</label>
+                        <input id="edit-origin" type="text" list="origin-suggestions" placeholder="e.g., South Korea, Japan, France" class="w-full px-3.5 py-2.5 bg-white border border-cream-300 rounded-xl text-sm text-stone-800">
+                    </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-stone-700 mb-1.5">Notes</label>
@@ -780,6 +795,21 @@
         </div>
     </div>
 
+    <!-- Common Skincare Origin Suggestions -->
+    <datalist id="origin-suggestions">
+        <option value="South Korea">
+        <option value="Japan">
+        <option value="France">
+        <option value="United States">
+        <option value="United Kingdom">
+        <option value="Germany">
+        <option value="Switzerland">
+        <option value="Taiwan">
+        <option value="China">
+        <option value="Australia">
+        <option value="Canada">
+    </datalist>
+
     <!-- =====================================================================
          APPLICATION LOGIC
          ===================================================================== -->
@@ -845,6 +875,7 @@
                     inUseQuantity: 1,
                     price: 34.00,
                     isTravelSize: false,
+                    origin: 'South Korea',
                     photo: '',
                     notes: 'Daily staple, lightweight finish',
                     createdAt: now - 500000,
@@ -866,6 +897,7 @@
                     inUseQuantity: 1,
                     price: 182.00,
                     isTravelSize: false,
+                    origin: 'United States',
                     photo: '',
                     notes: 'Keep in cool dark cabinet',
                     createdAt: now - 400000,
@@ -886,6 +918,7 @@
                     inUseQuantity: 0,
                     price: 22.50,
                     isTravelSize: false,
+                    origin: 'South Korea',
                     photo: '',
                     notes: 'Great before flights',
                     createdAt: now - 300000,
@@ -906,6 +939,7 @@
                     inUseQuantity: 1,
                     price: 24.00,
                     isTravelSize: true,
+                    origin: 'France',
                     photo: '',
                     notes: 'Travel tube for barrier repair',
                     createdAt: now - 200000,
@@ -926,6 +960,7 @@
                     inUseQuantity: 0,
                     price: 15.00,
                     isTravelSize: false,
+                    origin: 'South Korea',
                     photo: '',
                     notes: 'Gentle foam, finished bottle',
                     createdAt: now - 100000,
@@ -980,6 +1015,7 @@
                 inUseQuantity,
                 price: p.price !== '' && p.price !== null && p.price !== undefined ? Number(p.price) : null,
                 isTravelSize: Boolean(p.isTravelSize),
+                origin: (p.origin || '').trim(),
                 photo: p.photo || '',
                 notes: (p.notes || '').trim(),
                 createdAt: p.createdAt || Date.now(),
@@ -1085,10 +1121,10 @@
             const meta = PRODUCT_TYPE_META[product.type] || PRODUCT_TYPE_META['Other'];
             if (product.photo) {
                 return `
-                    <div class="${sizeClass} rounded-2xl bg-cream-100 border border-cream-200 overflow-hidden shrink-0 relative flex items-center justify-center">
-                        <img src="${escapeHtml(product.photo)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-cover"
+                    <div class="${sizeClass} rounded-2xl bg-white border border-cream-200 overflow-hidden shrink-0 relative flex items-center justify-center p-1">
+                        <img src="${escapeHtml(product.photo)}" alt="${escapeHtml(product.name)}" class="w-full h-full object-contain object-center"
                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden w-full h-full items-center justify-center ${meta.color}">
+                        <div class="hidden w-full h-full items-center justify-center rounded-xl ${meta.color}">
                             <i class="ph-fill ${meta.icon} text-2xl"></i>
                         </div>
                     </div>
@@ -1323,7 +1359,7 @@
                 if (query) {
                     const records = getProductPurchaseRecords(p);
                     const merchantsText = records.map(r => r.merchant || '').join(' ').toLowerCase();
-                    const hay = `${p.brand || ''} ${p.name || ''} ${p.type || ''} ${p.volume || ''} ${merchantsText} ${p.notes || ''}`.toLowerCase();
+                    const hay = `${p.brand || ''} ${p.name || ''} ${p.type || ''} ${p.volume || ''} ${p.origin || ''} ${merchantsText} ${p.notes || ''}`.toLowerCase();
                     if (!hay.includes(query)) return false;
                 }
 
@@ -1515,14 +1551,258 @@
         }
 
         // =====================================================================
-        // QUICK INVENTORY ACTIONS (OPEN, DONE, RESTOCK)
+        // PHOTO UPLOAD & URL LINK HANDLERS (AUTO WHITE BG + CENTERED PRODUCT)
         // =====================================================================
+        function processProductPhotoOnWhiteBg(img, outputSize = 480) {
+            const maxWork = 360;
+            let w = img.naturalWidth || img.width || outputSize;
+            let h = img.naturalHeight || img.height || outputSize;
+            if (w > maxWork || h > maxWork) {
+                if (w > h) {
+                    h = Math.max(1, Math.round((h * maxWork) / w));
+                    w = maxWork;
+                } else {
+                    w = Math.max(1, Math.round((w * maxWork) / h));
+                    h = maxWork;
+                }
+            }
+
+            const workCanvas = document.createElement('canvas');
+            workCanvas.width = w;
+            workCanvas.height = h;
+            const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+            wCtx.drawImage(img, 0, 0, w, h);
+
+            const imgData = wCtx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            // Sample border pixels to estimate the background color
+            let sumR = 0, sumG = 0, sumB = 0, borderCount = 0;
+            const sampleBorder = (x, y) => {
+                const idx = (y * w + x) * 4;
+                if (data[idx + 3] > 200) {
+                    sumR += data[idx];
+                    sumG += data[idx + 1];
+                    sumB += data[idx + 2];
+                    borderCount++;
+                }
+            };
+            for (let x = 0; x < w; x++) {
+                sampleBorder(x, 0);
+                sampleBorder(x, h - 1);
+            }
+            for (let y = 1; y < h - 1; y++) {
+                sampleBorder(0, y);
+                sampleBorder(w - 1, y);
+            }
+
+            const bgR = borderCount > 0 ? sumR / borderCount : 255;
+            const bgG = borderCount > 0 ? sumG / borderCount : 255;
+            const bgB = borderCount > 0 ? sumB / borderCount : 255;
+
+            // Flood-fill from image edges for pixels matching the border background color
+            const visited = new Uint8Array(w * h);
+            const isBg = new Uint8Array(w * h);
+            const stack = new Int32Array(w * h);
+            let top = 0;
+            const tolSq = 44 * 44;
+
+            const matchesBg = (idx4) => {
+                const a = data[idx4 + 3];
+                if (a < 40) return true;
+                const dr = data[idx4] - bgR;
+                const dg = data[idx4 + 1] - bgG;
+                const db = data[idx4 + 2] - bgB;
+                return (dr * dr + dg * dg + db * db) <= tolSq;
+            };
+
+            const pushIfBg = (x, y) => {
+                const pos = y * w + x;
+                if (visited[pos]) return;
+                visited[pos] = 1;
+                if (matchesBg(pos * 4)) {
+                    isBg[pos] = 1;
+                    stack[top++] = pos;
+                }
+            };
+
+            for (let x = 0; x < w; x++) {
+                pushIfBg(x, 0);
+                pushIfBg(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+                pushIfBg(0, y);
+                pushIfBg(w - 1, y);
+            }
+
+            while (top > 0) {
+                const pos = stack[--top];
+                const x = pos % w;
+                const y = (pos - x) / w;
+                if (x > 0) pushIfBg(x - 1, y);
+                if (x < w - 1) pushIfBg(x + 1, y);
+                if (y > 0) pushIfBg(x, y - 1);
+                if (y < h - 1) pushIfBg(x, y + 1);
+            }
+
+            // Turn detected background pixels pure white & locate foreground bounding box
+            let minX = w, minY = h, maxX = -1, maxY = -1;
+            const softTolSq = 58 * 58;
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const pos = y * w + x;
+                    const idx4 = pos * 4;
+                    if (isBg[pos]) {
+                        data[idx4] = 255;
+                        data[idx4 + 1] = 255;
+                        data[idx4 + 2] = 255;
+                        data[idx4 + 3] = 255;
+                    } else {
+                        const a = data[idx4 + 3] / 255;
+                        // Composite semi-transparent edge pixels over white
+                        data[idx4] = Math.round(data[idx4] * a + 255 * (1 - a));
+                        data[idx4 + 1] = Math.round(data[idx4 + 1] * a + 255 * (1 - a));
+                        data[idx4 + 2] = Math.round(data[idx4 + 2] * a + 255 * (1 - a));
+                        data[idx4 + 3] = 255;
+
+                        // Check if pixel is distinct from near-white to tighten product crop bounds
+                        const dr = data[idx4] - 255;
+                        const dg = data[idx4 + 1] - 255;
+                        const db = data[idx4 + 2] - 255;
+                        const bgDr = data[idx4] - bgR;
+                        const bgDg = data[idx4 + 1] - bgG;
+                        const bgDb = data[idx4 + 2] - bgB;
+                        if ((dr * dr + dg * dg + db * db) > 650 && (bgDr * bgDr + bgDg * bgDg + bgDb * bgDb) > softTolSq) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+            }
+
+            wCtx.putImageData(imgData, 0, 0);
+
+            // Fallback to full image if foreground bounds were too small or ambiguous
+            if (maxX <= minX || maxY <= minY || (maxX - minX) < 8 || (maxY - minY) < 8) {
+                minX = 0;
+                minY = 0;
+                maxX = w - 1;
+                maxY = h - 1;
+            }
+
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+
+            // Render centered product onto a crisp square white canvas with balanced padding
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = outputSize;
+            outCanvas.height = outputSize;
+            const oCtx = outCanvas.getContext('2d');
+            oCtx.fillStyle = '#FFFFFF';
+            oCtx.fillRect(0, 0, outputSize, outputSize);
+
+            const targetBox = Math.round(outputSize * 0.82);
+            const scale = Math.min(targetBox / cropW, targetBox / cropH);
+            const drawW = Math.round(cropW * scale);
+            const drawH = Math.round(cropH * scale);
+            const drawX = Math.round((outputSize - drawW) / 2);
+            const drawY = Math.round((outputSize - drawH) / 2);
+
+            oCtx.drawImage(workCanvas, minX, minY, cropW, cropH, drawX, drawY, drawW, drawH);
+            return outCanvas.toDataURL('image/jpeg', 0.88);
+        }
+
+        function handlePhotoUpload(event, mode) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const processed = processProductPhotoOnWhiteBg(img, 480);
+
+                    if (mode === 'new') {
+                        state.tempNewPhotoBase64 = processed;
+                        const urlInput = document.getElementById('purchase-photo-url');
+                        if (urlInput) urlInput.value = '';
+                        updatePhotoPreviewBox('photo-preview-box', processed);
+                        const clearBtn = document.getElementById('new-photo-clear-btn');
+                        if (clearBtn) clearBtn.classList.remove('hidden');
+                    } else {
+                        state.tempEditPhotoBase64 = processed;
+                        const urlInput = document.getElementById('edit-photo-url');
+                        if (urlInput) urlInput.value = '';
+                        updatePhotoPreviewBox('edit-photo-preview-box', processed);
+                    }
+                    showToast('Centered on white background');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handlePhotoUrlInput(url, mode) {
+            const trimmed = (url || '').trim();
+            if (!trimmed) {
+                if (mode === 'new') {
+                    state.tempNewPhotoBase64 = '';
+                    updatePhotoPreviewBox('photo-preview-box', '');
+                    const clearBtn = document.getElementById('new-photo-clear-btn');
+                    if (clearBtn) clearBtn.classList.add('hidden');
+                } else {
+                    state.tempEditPhotoBase64 = '';
+                    updatePhotoPreviewBox('edit-photo-preview-box', '');
+                }
+                return;
+            }
+
+            // Set raw URL immediately for preview, then attempt CORS white-bg centering if permitted
+            if (mode === 'new') {
+                state.tempNewPhotoBase64 = trimmed;
+                updatePhotoPreviewBox('photo-preview-box', trimmed);
+                const clearBtn = document.getElementById('new-photo-clear-btn');
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                state.tempEditPhotoBase64 = trimmed;
+                updatePhotoPreviewBox('edit-photo-preview-box', trimmed);
+            }
+
+            const corsImg = new Image();
+            corsImg.crossOrigin = 'anonymous';
+            corsImg.onload = function () {
+                try {
+                    const processed = processProductPhotoOnWhiteBg(corsImg, 480);
+                    const currentInput = document.getElementById(mode === 'new' ? 'purchase-photo-url' : 'edit-photo-url');
+                    if (currentInput && currentInput.value.trim() === trimmed) {
+                        if (mode === 'new') {
+                            state.tempNewPhotoBase64 = processed;
+                            updatePhotoPreviewBox('photo-preview-box', processed);
+                        } else {
+                            state.tempEditPhotoBase64 = processed;
+                            updatePhotoPreviewBox('edit-photo-preview-box', processed);
+                        }
+                    }
+                } catch (err) {
+                    // Keep original URL if host restricts canvas pixel extraction
+                }
+            };
+            corsImg.src = trimmed;
+        }
+
         function openProductUnit(id) {
             const p = state.products.find(item => item.id === id);
-            if (!p || (Number(p.quantity) || 0) <= 0) return;
+            if (!p) return;
 
-            p.quantity = Math.max(0, (Number(p.quantity) || 0) - 1);
+            const prevQty = Number(p.quantity) || 0;
+            if (prevQty <= 0) return;
+
+            p.quantity = prevQty - 1;
             p.inUseQuantity = (Number(p.inUseQuantity) || 0) + 1;
+
             saveState();
             updateOverviewMetrics();
             renderStorageView();
@@ -1607,68 +1887,6 @@
             state.pendingRestockProductId = null;
         }
 
-        // =====================================================================
-        // PHOTO UPLOAD & URL LINK HANDLERS
-        // =====================================================================
-        function handlePhotoUpload(event, mode) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 480;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.8);
-
-                    if (mode === 'new') {
-                        state.tempNewPhotoBase64 = compressed;
-                        const urlInput = document.getElementById('purchase-photo-url');
-                        if (urlInput) urlInput.value = '';
-                        updatePhotoPreviewBox('photo-preview-box', compressed);
-                        const clearBtn = document.getElementById('new-photo-clear-btn');
-                        if (clearBtn) clearBtn.classList.remove('hidden');
-                    } else {
-                        state.tempEditPhotoBase64 = compressed;
-                        const urlInput = document.getElementById('edit-photo-url');
-                        if (urlInput) urlInput.value = '';
-                        updatePhotoPreviewBox('edit-photo-preview-box', compressed);
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function handlePhotoUrlInput(url, mode) {
-            const trimmed = (url || '').trim();
-            if (mode === 'new') {
-                state.tempNewPhotoBase64 = trimmed;
-                updatePhotoPreviewBox('photo-preview-box', trimmed);
-                const clearBtn = document.getElementById('new-photo-clear-btn');
-                if (clearBtn) clearBtn.classList.toggle('hidden', !trimmed);
-            } else {
-                state.tempEditPhotoBase64 = trimmed;
-                updatePhotoPreviewBox('edit-photo-preview-box', trimmed);
-            }
-        }
-
         function clearPhotoInput(mode) {
             if (mode === 'new') {
                 state.tempNewPhotoBase64 = '';
@@ -1697,7 +1915,7 @@
             const box = document.getElementById(boxId);
             if (!box) return;
             if (src) {
-                box.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'ph ph-warning-circle text-xl text-terracotta-500\\'></i>'">`;
+                box.innerHTML = `<div class="w-full h-full bg-white flex items-center justify-center p-1"><img src="${escapeHtml(src)}" alt="Preview" class="w-full h-full object-contain object-center" onerror="this.parentElement.innerHTML='<i class=\\'ph ph-warning-circle text-xl text-terracotta-500\\'></i>'"></div>`;
             } else {
                 box.innerHTML = `<i class="ph ph-camera-plus text-2xl"></i>`;
             }
@@ -1748,6 +1966,7 @@
             const priceVal = document.getElementById('purchase-price').value;
             const price = priceVal !== '' ? Number(priceVal) : null;
             const isTravelSize = document.getElementById('purchase-travel-size').checked;
+            const origin = document.getElementById('purchase-origin').value.trim();
             const notes = document.getElementById('purchase-notes').value.trim();
 
             const newRecord = {
@@ -1783,6 +2002,9 @@
                 if (isTravelSize) {
                     existing.isTravelSize = true;
                 }
+                if (origin && !existing.origin) {
+                    existing.origin = origin;
+                }
                 if (notes) {
                     existing.notes = existing.notes ? `${existing.notes} · ${notes}` : notes;
                 }
@@ -1810,6 +2032,7 @@
                 inUseQuantity: 0,
                 price,
                 isTravelSize,
+                origin,
                 photo: state.tempNewPhotoBase64 || '',
                 notes,
                 createdAt: Date.now(),
@@ -1843,6 +2066,7 @@
             document.getElementById('edit-qty').value = Number(p.quantity) || 0;
             document.getElementById('edit-price').value = p.price !== null && p.price !== undefined ? p.price : '';
             document.getElementById('edit-travel-size').checked = Boolean(p.isTravelSize);
+            document.getElementById('edit-origin').value = p.origin || '';
             document.getElementById('edit-notes').value = p.notes || '';
 
             state.tempEditPhotoBase64 = p.photo || '';
@@ -1877,6 +2101,7 @@
             const priceVal = document.getElementById('edit-price').value;
             p.price = priceVal !== '' ? Number(priceVal) : null;
             p.isTravelSize = document.getElementById('edit-travel-size').checked;
+            p.origin = document.getElementById('edit-origin').value.trim();
             p.notes = document.getElementById('edit-notes').value.trim();
             p.photo = state.tempEditPhotoBase64 || '';
 
@@ -1972,6 +2197,7 @@
                         <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
                             <span class="px-2.5 py-0.5 rounded-lg bg-cream-100 text-stone-600 text-xs font-medium">${escapeHtml(p.type)}</span>
                             ${(!isVolumeIgnoredType(p.type) && p.volume) ? `<span class="px-2.5 py-0.5 rounded-lg bg-cream-100 text-stone-600 text-xs font-medium">${escapeHtml(p.volume)}</span>` : ''}
+                            ${p.origin ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-sage-50 border border-sage-200/70 text-sage-700 text-xs font-medium"><i class="ph ph-globe-hemisphere-west text-xs"></i> Made in ${escapeHtml(p.origin)}</span>` : ''}
                         </div>
                     </div>
                 </div>
